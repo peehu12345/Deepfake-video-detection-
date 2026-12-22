@@ -22,10 +22,10 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
-IMAGE_FAKE_THRESHOLD = float(os.getenv("IMAGE_FAKE_THRESHOLD", "0.7"))
-VIDEO_FAKE_THRESHOLD = float(os.getenv("VIDEO_FAKE_THRESHOLD", "0.8"))
+IMAGE_FAKE_THRESHOLD = float(os.getenv("IMAGE_FAKE_THRESHOLD", "0.55"))
+VIDEO_FAKE_THRESHOLD = float(os.getenv("VIDEO_FAKE_THRESHOLD", "0.55"))
 AUDIO_FAKE_THRESHOLD = float(os.getenv("AUDIO_FAKE_THRESHOLD", "0.25"))
-COMBINED_FAKE_THRESHOLD = float(os.getenv("COMBINED_FAKE_THRESHOLD", "0.7"))
+COMBINED_FAKE_THRESHOLD = float(os.getenv("COMBINED_FAKE_THRESHOLD", "0.55"))
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 
@@ -177,7 +177,7 @@ async def predict_audio(
     if not _ensure_models_exist(audio_models):
         raise HTTPException(
             status_code=503,
-            detail="Audio detection models are not installed on the server.",
+            detail="Audio detection model (audio_classifier.h5) is not installed yet. Image and Video deepfake detection are active; upload audio_classifier.h5 to enable Audio scanning.",
         )
 
     contents = await file.read()
@@ -477,8 +477,9 @@ async def upload_video(
     audio_fake_prob = None
     audio_results = None
     audio_path = None
+    real_audio_available = _ensure_models_exist(audio_models) and not is_simulation_models(audio_models)
 
-    if _ensure_models_exist(audio_models) and shutil.which("ffmpeg") is not None:
+    if real_audio_available and shutil.which("ffmpeg") is not None:
         audio_temp_wav = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
         audio_path = audio_temp_wav.name
         audio_temp_wav.close()

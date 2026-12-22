@@ -1,5 +1,6 @@
 fastapi
 uvicorn[standard]
+onnxruntime
 tensorflow
 numpy
 pillow

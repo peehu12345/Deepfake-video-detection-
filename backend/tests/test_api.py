@@ -14,6 +14,7 @@ _TEST_TMP = tempfile.TemporaryDirectory()
 os.environ["DB_PATH"] = os.path.join(_TEST_TMP.name, "test_app.db")
 os.environ["SECRET_KEY"] = "test-secret-key-for-automated-suite"
 os.environ["ALLOW_SIMULATION_MODE"] = "true"
+os.environ["USE_PRETRAINED_IMAGE_ONNX"] = "false"
 os.chdir(_TEST_TMP.name)
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

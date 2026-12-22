@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN tr -d '\r' < requirements.txt | sed 's/^tensorflow$/tensorflow-cpu/' > requirements.docker.txt && \
+RUN tr -d '\r' < requirements.txt | grep -v '^tensorflow$' | grep -v '^absl-py$' > requirements.docker.txt && \
     pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.docker.txt
 
