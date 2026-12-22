@@ -2,14 +2,15 @@ import { Button } from '@/components/ui/button';
 import { Menu, X, Home, Video, Image as ImageIcon, Mic, Star, Info, LayoutDashboard } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { getCurrentUser, isAuthenticated, logoutUser } from '../api';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
-  const isLoggedIn = !!localStorage.getItem('token');
-   const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const isLoggedIn = isAuthenticated();
+  const user = getCurrentUser() || {};
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,7 +22,7 @@ const Navbar = () => {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    logoutUser();
     navigate('/');
   };
 
@@ -65,6 +66,11 @@ const Navbar = () => {
             </Link>
           </li>
           <li>
+            <Link to="/audioanalysis" className="flex items-center gap-1.5 text-gray-300 hover:text-crypto-purple transition-colors font-medium">
+              <Mic size={18} /> Audio Scan
+            </Link>
+          </li>
+          <li>
             <a href="#features" className="flex items-center gap-1.5 text-gray-300 hover:text-crypto-purple transition-colors font-medium">
               <Star size={18} /> Features
             </a>
@@ -76,21 +82,22 @@ const Navbar = () => {
           </li>
         </ul>
 
-        <div className="hidden lg:flex items-center space-x-4" >
-{isLoggedIn ? (
-  <>
- 
-      <Button
-        onClick={handleLogout}
-        variant="ghost"
-        size="sm"
-        className="bg-crypto-purple hover:bg-crypto-dark-purple text-white w-full px-4 py-2 rounded font-medium"
-      >
-        Logout
-      </Button>
-   
-  </>
-) : (
+        <div className="hidden lg:flex items-center space-x-4">
+          {isLoggedIn ? (
+            <>
+              {user?.name && (
+                <span className="text-sm text-gray-300 font-medium">Hi, {user.name}</span>
+              )}
+              <Button
+                onClick={handleLogout}
+                variant="ghost"
+                size="sm"
+                className="bg-crypto-purple hover:bg-crypto-dark-purple text-white px-4 py-2 rounded font-medium"
+              >
+                Logout
+              </Button>
+            </>
+          ) : (
   <Button asChild variant="ghost" size="sm">
     <Link to="/login" className="bg-crypto-purple hover:bg-crypto-dark-purple text-white w-full px-4 py-2 rounded font-medium">
       Login
@@ -134,6 +141,11 @@ const Navbar = () => {
               <li>
                 <Link to="/imageupload" className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors py-2 -ml-2" onClick={() => setIsMobileMenuOpen(false)}>
                   <ImageIcon size={18} /> Image Scan
+                </Link>
+              </li>
+              <li>
+                <Link to="/audioanalysis" className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors py-2 -ml-2" onClick={() => setIsMobileMenuOpen(false)}>
+                  <Mic size={18} /> Audio Scan
                 </Link>
               </li>
               <li>

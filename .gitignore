@@ -8,6 +8,10 @@ __pycache__/
 *.log
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
+data/
+.pytest_cache/
 
 # Virtual environment
 venv/

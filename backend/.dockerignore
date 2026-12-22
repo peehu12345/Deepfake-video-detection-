@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+data/
+media/
+test_images/
+.env
+mock_users.json
+*.db
+*.sqlite3

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { API_BASE_URL, getAuthHeaders } from "../api";
 
 function LandingPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,9 +24,10 @@ function LandingPage() {
     formData.append("video", videoFile);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/upload_video/", {
+      const response = await fetch(`${API_BASE_URL}/api/upload/`, {
         method: "POST",
         body: formData,
+        headers: getAuthHeaders(),
       });
       const data = await response.json();
       console.log("Upload Success:", data);

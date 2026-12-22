@@ -11,19 +11,19 @@ import ResultsPage from "./components/ResultsPage";
 import AudioUploadPage from "./components/AudioUploadPage";
 import ImageUploadPage from "./components/ImageUploadPage";
 import Dashboard from "./components/Dashboard";
+import { isAuthenticated } from "./api";
 
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
-  const token = localStorage.getItem("token");
-  if (!token) {
+  if (!isAuthenticated()) {
     return <Navigate to="/login" replace />;
   }
   return children;
 };
 
 const App = () => {
-  const basename = import.meta.env.MODE === 'production' ? '/cryptoflow' : '/';
+  const basename = import.meta.env.VITE_BASE_PATH || "/";
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -36,10 +36,10 @@ const App = () => {
             <Route path="/register" element={<Login />} />
             <Route path="/upload" element={<ProtectedRoute><UploadPage /></ProtectedRoute>} />
             <Route path="/results" element={<ProtectedRoute><ResultsPage /></ProtectedRoute>} />
-            <Route path="*" element={<NotFound />} />
             <Route path="/audioanalysis" element={<ProtectedRoute><AudioUploadPage /></ProtectedRoute>} />
             <Route path="/imageupload" element={<ProtectedRoute><ImageUploadPage /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>

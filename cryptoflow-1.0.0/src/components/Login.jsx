@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {loginServices} from "../api"
+import { loginServices, registerUser } from "../api";
 import {
   Form,
   FormControl,
@@ -17,11 +17,13 @@ import {
 function Login() {
   const location = useLocation();
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [isRegister, setIsRegister] = useState(location.pathname === '/register');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const methods = useForm({
+    mode: 'onChange',
     defaultValues: {
       name: '',
       email: '',
@@ -29,8 +31,8 @@ function Login() {
     },
   });
 
-  // Reset form when switching between login/register modes to clear fields
   useEffect(() => {
+    setError('');
     methods.reset({
       name: '',
       email: '',
@@ -41,29 +43,23 @@ function Login() {
   const onSubmit = async (data) => {
     if (isLoading) return;
     setError('');
+    setSuccessMsg('');
     setIsLoading(true);
-    const url = isRegister ? 'http://localhost:8000/register' : null;
-    const body = isRegister ? { name: data.name, email: data.email, password: data.password } : { email: data.email, password: data.password };
-    let response;
     try {
       if (isRegister) {
-        response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
+        await registerUser({
+          name: data.name,
+          email: data.email,
+          password: data.password,
         });
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(errorText || 'Registration failed');
-        }
-        alert("Account created successfully! Please sign in.");
+        setSuccessMsg("Account created successfully! Please sign in.");
         setIsRegister(false);
-        methods.reset();
+        methods.reset({ name: '', email: data.email, password: '' });
       } else {
-        response = await loginServices(body);
-        // Assuming loginServices throws on error; if it returns a response, adjust accordingly
+        await loginServices({
+          email: data.email,
+          password: data.password,
+        });
         navigate('/upload');
       }
     } catch (err) {
@@ -74,18 +70,18 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden py-12 px-4 sm:px-6 lg:px-8 bg-gray-950">
       <video
         autoPlay
         loop
         muted
         playsInline
         className="absolute inset-0 w-full h-full object-cover"
-        src="A_cinematic_3d_202509101317.mp4" // Replace with your video path or URL
+        src="/A_cinematic_3d_202509101317.mp4"
       >
         Your browser does not support the video tag.
       </video>
-      <div className="absolute inset-0 bg-black/30" /> {/* Optional overlay for better readability */}
+      <div className="absolute inset-0 bg-black/40" />
       <div className="max-w-md w-full space-y-8 relative z-10">
         <div className="text-center">
           <div className="mx-auto h-16 w-16 bg-indigo-100 rounded-full flex items-center justify-center mb-4">
@@ -99,6 +95,11 @@ function Login() {
           </p>
         </div>
         <div className="bg-white/95 backdrop-blur-sm shadow-2xl rounded-xl p-8 border border-white/20">
+          {successMsg && (
+            <Alert className="mb-6 border-green-500 bg-green-50 text-green-800">
+              <AlertDescription>{successMsg}</AlertDescription>
+            </Alert>
+          )}
           {error && (
             <Alert variant="destructive" className="mb-6">
               <AlertDescription>{error}</AlertDescription>
@@ -110,19 +111,19 @@ function Login() {
                 <FormField
                   control={methods.control}
                   name="name"
-                  rules={{ 
+                  rules={{
                     required: "Name is required.",
-                    minLength: { value: 2, message: "Name must be at least 2 characters." }
+                    minLength: { value: 2, message: "Name must be at least 2 characters." },
                   }}
                   render={({ field }) => (
                     <FormItem className="space-y-2">
                       <FormLabel className="text-sm font-medium text-gray-700">Full Name</FormLabel>
                       <FormControl>
-                        <Input 
-                          placeholder="Enter your full name" 
-                          autoComplete="off"
+                        <Input
+                          placeholder="Enter your full name"
+                          autoComplete="name"
                           className="h-12 rounded-lg border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                          {...field} 
+                          {...field}
                         />
                       </FormControl>
                       <FormMessage className="text-xs" />
@@ -133,23 +134,23 @@ function Login() {
               <FormField
                 control={methods.control}
                 name="email"
-                rules={{ 
+                rules={{
                   required: "Email is required.",
                   pattern: {
-                    value: /^[^\s@]+@(gmail|yahoo)\.com$/i,
-                    message: "Please enter a valid email address (e.g., Gmail or Yahoo)."
-                  }
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Please enter a valid email address.",
+                  },
                 }}
                 render={({ field }) => (
                   <FormItem className="space-y-2">
                     <FormLabel className="text-sm font-medium text-gray-700">Email Address</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Enter your email" 
+                      <Input
+                        placeholder="Enter your email"
                         type="email"
-                        autoComplete="off"
+                        autoComplete="email"
                         className="h-12 rounded-lg border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                        {...field} 
+                        {...field}
                       />
                     </FormControl>
                     <FormMessage className="text-xs" />
@@ -159,47 +160,51 @@ function Login() {
               <FormField
                 control={methods.control}
                 name="password"
-                rules={{ 
+                rules={{
                   required: "Password is required.",
-                  minLength: { value: 8, message: "Password must be at least 8 characters." }
+                  minLength: { value: 8, message: "Password must be at least 8 characters." },
                 }}
                 render={({ field }) => (
-                  <FormItem className="space-y-2" style={{ marginBottom: '1rem', marginTop: '1rem'}}>
+                  <FormItem className="space-y-2" style={{ marginBottom: '1rem', marginTop: '1rem' }}>
                     <FormLabel className="text-sm font-medium text-gray-700">Password</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Enter your password" 
+                      <Input
+                        placeholder="Enter your password"
                         type="password"
-                        autoComplete="new-password"
+                        autoComplete={isRegister ? "new-password" : "current-password"}
                         className="h-12 rounded-lg border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                        {...field} 
+                        {...field}
                       />
                     </FormControl>
                     <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
-              <Button 
-                type="submit" 
-                loading={isLoading}
+              <Button
+                type="submit"
                 className="w-full h-12 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold shadow-lg"
-                disabled={!methods.formState.isValid}
+                disabled={isLoading || !methods.formState.isValid}
               >
-                {isRegister ? (isLoading ? 'Creating Account...' : 'Create Account') : (isLoading ? 'Signing In...' : 'Sign In')}
+                {isRegister
+                  ? isLoading ? 'Creating Account...' : 'Create Account'
+                  : isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
           </Form>
-         <div className="text-center mt-10 pt-4 border-t border-gray-200">
-  <Button
-    type="button"
-    variant="ghost"
-    onClick={() => setIsRegister(!isRegister)}
-    className="w-full justify-center text-sm text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition-colors rounded-md"
-    disabled={isLoading}
-  >
-    {isRegister ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
-  </Button>
-</div>
+          <div className="text-center mt-8 pt-4 border-t border-gray-200">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setSuccessMsg('');
+                setIsRegister(!isRegister);
+              }}
+              className="w-full justify-center text-sm text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition-colors rounded-md"
+              disabled={isLoading}
+            >
+              {isRegister ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

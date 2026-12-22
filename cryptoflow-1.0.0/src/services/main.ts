@@ -1,10 +1,13 @@
 import API from "../api";
 
 export const mainServices = {
-  uploadAudio(payload) {
-    return API.post("/cryptoflow/predict_audio/", payload);
+  uploadAudio(payload: FormData) {
+    return API.post("/api/audio-upload/", payload);
   },
-  uploadImage(payload) {
-    return API.post("/cryptoflow/predict_image/", payload);
+  uploadImage(payload: FormData) {
+    return API.post("/api/upload-image/", payload);
+  },
+  uploadVideo(payload: FormData) {
+    return API.post("/api/upload/", payload);
   },
 };

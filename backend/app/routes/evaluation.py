@@ -1,101 +1,62 @@
-from fastapi import APIRouter
-import os
-import numpy as np
-from PIL import Image
 import io
-import tempfile
+import numpy as np
 import soundfile as sf
-from ..preprocess import preprocess_image, preprocess_audio, preprocess_video
-from ..models import image_models, audio_models
+from fastapi import APIRouter, Depends
+from PIL import Image
+
+from ..auth import verify_token
+from ..models import audio_models, image_models, is_simulation_models
+from ..preprocess import preprocess_audio, preprocess_image
 
 router = APIRouter()
 
-# ---------------- Dummy Test Data ---------------- #
-TEST_IMAGE_DIR = "test_images"
-os.makedirs(TEST_IMAGE_DIR, exist_ok=True)
 
-# ----- Image Ground Truth -----
-image_ground_truth = {}
-for i in range(1, 5):
-    img_array = np.random.randint(0, 256, (224, 224, 3), dtype=np.uint8)
-    img = Image.fromarray(img_array)
-    fname = f"img{i}.jpg"
-    img.save(os.path.join(TEST_IMAGE_DIR, fname))
-    image_ground_truth[fname] = i % 2  # Example class labels 0 or 1
-
-# ----- Audio Ground Truth -----
-audio_ground_truth = {}
-for i in range(1, 5):
-    y = np.random.uniform(-1, 1, 16000).astype(np.float32)
-    audio_bytes = io.BytesIO()
-    sf.write(audio_bytes, y, samplerate=16000, format='WAV')
-    audio_bytes.seek(0)
-    audio_ground_truth[f"audio{i}.wav"] = (audio_bytes, i % 2)
-
-# ----- Video Ground Truth -----
-video_ground_truth = {}
-for i in range(1, 3):
-    video_array = np.random.randint(0, 256, (50, 224, 224, 3), dtype=np.uint8)
-    video_bytes = video_array.tobytes()
-    video_ground_truth[f"video{i}.mp4"] = (video_bytes, i % 2)
-
-# ---------------- Accuracy Endpoint ---------------- #
 @router.get("/check_accuracy", tags=["Evaluation"])
-def check_accuracy():
+def check_accuracy(current_user: dict = Depends(verify_token)):
+    """Run synthetic sanity-check evaluation across currently loaded models."""
     results = {}
     all_accuracies = []
 
-    # ----- Image Models -----
     X_images, y_images = [], []
-    for fname, label in image_ground_truth.items():
-        fpath = os.path.join(TEST_IMAGE_DIR, fname)
-        with open(fpath, "rb") as f:
-            contents = f.read()
-        img = preprocess_image(contents, augment=False)
-        X_images.append(img)
-        y_images.append(label)
-    if X_images:
-        X_images = np.vstack(X_images)
-        y_images = np.array(y_images)
+    for i in range(1, 5):
+        img_array = np.random.randint(0, 256, (224, 224, 3), dtype=np.uint8)
+        buf = io.BytesIO()
+        Image.fromarray(img_array).save(buf, format="JPEG")
+        X_images.append(preprocess_image(buf.getvalue(), augment=False))
+        y_images.append(i % 2)
+
+    if X_images and image_models:
+        X_images_arr = np.vstack(X_images)
+        y_images_arr = np.array(y_images)
         for name, model in image_models.items():
-            y_pred = model.predict(X_images)
-            y_pred_labels = np.argmax(y_pred, axis=1)
-            acc = float(np.mean(y_pred_labels == y_images))
+            y_pred = model.predict(X_images_arr, verbose=0)
+            y_pred_labels = np.argmax(y_pred, axis=1) if y_pred.shape[1] > 1 else (y_pred.ravel() > 0.5).astype(int)
+            acc = float(np.mean(y_pred_labels == y_images_arr))
             results[name] = acc
             all_accuracies.append(acc)
 
-    # ----- Audio Models -----
     X_audio, y_audio = [], []
-    for fname, (audio_bytes, label) in audio_ground_truth.items():
-        audio_bytes.seek(0)
-        arr = preprocess_audio(audio_bytes.read(), augment=False)
-        X_audio.append(arr)
-        y_audio.append(label)
-    if X_audio:
-        X_audio = np.vstack(X_audio)
-        y_audio = np.array(y_audio)
-        for name, model in audio_models.items():
-            y_pred = model.predict(X_audio)
-            y_pred_labels = np.argmax(y_pred, axis=1)
-            acc = float(np.mean(y_pred_labels == y_audio))
-            results[name] = acc
-            all_accuracies.append(acc)
+    for i in range(1, 5):
+        y = np.random.uniform(-1, 1, 16000).astype(np.float32)
+        audio_bytes = io.BytesIO()
+        sf.write(audio_bytes, y, samplerate=16000, format="WAV")
+        X_audio.append(preprocess_audio(audio_bytes.getvalue(), augment=False))
+        y_audio.append(i % 2)
 
-    # ----- Video Models -----
-    X_video, y_video = [], []
-    for fname, (video_bytes, label) in video_ground_truth.items():
-        arr = preprocess_video(video_bytes, augment=False)
-        X_video.append(arr)
-        y_video.append(label)
-    if X_video:
-        X_video = np.vstack(X_video)
-        y_video = np.array(y_video)
-        for name, model in image_models.items():  # video uses image_models
-            y_pred = model.predict(X_video)
-            y_pred_labels = np.argmax(y_pred, axis=1)
-            acc = float(np.mean(y_pred_labels == y_video))
+    if X_audio and audio_models:
+        X_audio_arr = np.vstack(X_audio)
+        y_audio_arr = np.array(y_audio)
+        for name, model in audio_models.items():
+            y_pred = model.predict(X_audio_arr, verbose=0)
+            y_pred_labels = np.argmax(y_pred, axis=1) if y_pred.shape[1] > 1 else (y_pred.ravel() > 0.5).astype(int)
+            acc = float(np.mean(y_pred_labels == y_audio_arr))
             results[name] = acc
             all_accuracies.append(acc)
 
     mean_accuracy_percent = float(np.mean(all_accuracies)) * 100 if all_accuracies else 0.0
-    return {"accuracy": results, "mean_accuracy_percent": mean_accuracy_percent}
+    return {
+        "accuracy": results,
+        "mean_accuracy_percent": mean_accuracy_percent,
+        "is_simulation": is_simulation_models(image_models) or is_simulation_models(audio_models),
+        "note": "Sanity check on synthetic data; evaluate trained models on real held-out datasets before production sign-off.",
+    }

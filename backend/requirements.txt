@@ -1,11 +1,10 @@
 fastapi
-uvicorn
+uvicorn[standard]
 tensorflow
 numpy
 pillow
 librosa
-opencv-python
-firebase-admin
+opencv-python-headless
 python-multipart
 pyjwt
 passlib[argon2]
@@ -13,3 +12,4 @@ scikit-learn
 soundfile
 absl-py
 pydantic
+python-dotenv

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
+import { API_BASE_URL, getAuthHeaders, logoutUser } from "../api";
 
 function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
   const canvasRef = useRef(null);
@@ -187,15 +188,11 @@ function AudioUploadPage() {
     const formData = new FormData();
     formData.append("file", audioFile);
 
-    const headers = {
-      'Authorization': `Bearer ${token}`,
-    };
-
     try {
-      const response = await fetch("http://localhost:8000/api/audio-upload/", {
+      const response = await fetch(`${API_BASE_URL}/api/audio-upload/`, {
         method: "POST",
         body: formData,
-        headers,
+        headers: getAuthHeaders(),
       });
 
       console.log('Response status:', response.status); // Debug log
@@ -224,7 +221,7 @@ function AudioUploadPage() {
       } else {
         // Handle specific status codes
         if (response.status === 401) {
-          localStorage.removeItem('token');
+          logoutUser();
           setErrorMessage("Session expired. Please log in again.");
           setTimeout(() => navigate('/login'), 1000);
           return;
@@ -320,6 +317,11 @@ function AudioUploadPage() {
         {/* Results Section */}
         {results && (
           <div className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-6xl w-full mx-auto overflow-hidden">
+            {results.is_simulation && (
+              <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 text-sm font-medium text-center">
+                Demo Simulation Mode: Trained `.h5` audio models are not loaded on the server yet.
+              </div>
+            )}
             <div className="text-center mb-8">
               <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Detection Results</h2>
               <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-xl shadow-lg inline-block">
