@@ -2,12 +2,15 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  AudioWaveform,
+  Bot,
   CheckCircle2,
   Info,
   Mic,
   RotateCcw,
   ShieldAlert,
   UploadCloud,
+  UserCheck,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -228,7 +231,7 @@ function AudioUploadPage() {
       subtitle="Inspect voice clips segment-by-segment for synthetic speech and voice cloning artifacts."
     >
       {modelNotice && (
-        <div className="max-w-xl mx-auto mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-5 text-cyan-100 text-sm space-y-3">
+        <div className="mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-5 text-cyan-100 text-sm space-y-3">
           <div className="flex items-start gap-3">
             <Info className="h-5 w-5 text-cyan-300 shrink-0 mt-0.5" />
             <div>
@@ -248,78 +251,125 @@ function AudioUploadPage() {
       )}
 
       {errorMessage && (
-        <div className="max-w-xl mx-auto mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
+        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
           <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {!results && (
-        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full mx-auto">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="audio/*"
-            onChange={handleFileChange}
-            className="hidden"
-            disabled={isLoading}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 w-full">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="audio/*"
+              onChange={handleFileChange}
+              className="hidden"
+              disabled={isLoading}
+            />
 
-          {!audioPreview ? (
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
-                isDragging
-                  ? 'border-cyan-400 bg-cyan-500/10'
-                  : 'border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]'
-              }`}
-            >
-              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
-                <UploadCloud className="h-7 w-7 text-cyan-300" />
-              </div>
-              <p className="text-base font-semibold text-white mb-1">
-                Drop your audio file here, or click to browse
-              </p>
-              <p className="text-xs text-slate-400">
-                Supports WAV, MP3, OGG, FLAC, M4A up to 100 MB
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Mic className="h-4 w-4 text-cyan-300 shrink-0" />
-                  <span className="text-sm font-medium text-slate-200 truncate">{audioFile?.name}</span>
+            {!audioPreview ? (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+                className={`cursor-pointer rounded-2xl border-2 border-dashed p-12 text-center transition-all ${
+                  isDragging
+                    ? 'border-cyan-400 bg-cyan-500/10'
+                    : 'border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]'
+                }`}
+              >
+                <div className="mx-auto h-16 w-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
+                  <UploadCloud className="h-8 w-8 text-cyan-300" />
                 </div>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="text-slate-400 hover:text-rose-300 p-1"
-                  aria-label="Remove audio"
-                >
-                  <X size={16} />
-                </button>
+                <p className="text-lg font-semibold text-white mb-1.5">
+                  Drop your audio file here, or click to browse
+                </p>
+                <p className="text-sm text-slate-400">
+                  Supports WAV, MP3, OGG, FLAC, M4A up to 100 MB
+                </p>
               </div>
-              <div className="bg-white/[0.03] rounded-2xl p-4 border border-white/10">
-                <audio src={audioPreview} controls className="w-full" />
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Mic className="h-4 w-4 text-cyan-300 shrink-0" />
+                    <span className="text-sm font-medium text-slate-200 truncate">{audioFile?.name}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="text-slate-400 hover:text-rose-300 p-1"
+                    aria-label="Remove audio"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <div className="bg-white/[0.03] rounded-2xl p-5 border border-white/10">
+                  <audio src={audioPreview} controls className="w-full" />
+                </div>
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={isLoading || !audioFile}
+              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+            >
+              {isLoading ? 'Analyzing Audio...' : 'Analyze Audio'}
+            </Button>
+          </form>
+
+          <aside className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-xl bg-indigo-500/10 border border-indigo-400/25 flex items-center justify-center">
+                  <AudioWaveform className="h-4 w-4 text-indigo-300" />
+                </div>
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-wider text-indigo-300">Acoustic Analysis</p>
+                  <p className="text-sm font-semibold text-white">1-Second Segment Windowing</p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 px-2.5 py-1 text-[11px] font-mono text-amber-300">
+                Requires .h5 Weights
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.05] p-4">
+                <div className="flex items-center gap-2 text-emerald-300 text-xs font-mono uppercase tracking-wider mb-2">
+                  <UserCheck className="h-4 w-4" />
+                  Genuine Human Speech
+                </div>
+                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                  <li>• Natural breath intervals, micro-pitch jitter & vocal timbre</li>
+                  <li>• Continuous ambient room noise floor across utterances</li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.05] p-4">
+                <div className="flex items-center gap-2 text-rose-300 text-xs font-mono uppercase tracking-wider mb-2">
+                  <Bot className="h-4 w-4" />
+                  AI Voice Cloning Markers
+                </div>
+                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                  <li>• Neural vocoder phase glitches & metallic high-frequency cuts</li>
+                  <li>• Unnatural syllable cadence and sudden room-tone dropouts</li>
+                </ul>
               </div>
             </div>
-          )}
 
-          <Button
-            type="submit"
-            disabled={isLoading || !audioFile}
-            className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
-          >
-            {isLoading ? 'Analyzing Audio...' : 'Analyze Audio'}
-          </Button>
-        </form>
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3.5 text-xs text-slate-400 leading-relaxed">
+              Note: Video & Image ViT models are active on the cloud server; audio inference activates once <code className="text-cyan-300 font-mono">audio_classifier.h5</code> weights are uploaded.
+            </div>
+          </aside>
+        </div>
       )}
 
       {results && (

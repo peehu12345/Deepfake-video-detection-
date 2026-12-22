@@ -3,7 +3,7 @@ import { features } from '../data/featuresData';
 const Features = () => {
   return (
     <section id="features" className="py-24 bg-[#070A13] border-t border-white/5">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-3">
             Capabilities

@@ -9,7 +9,7 @@ const CTA = () => {
 
   return (
     <section className="py-24 bg-[#0A0F1D] border-t border-white/5 relative overflow-hidden">
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto glass-panel rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
           <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl" />

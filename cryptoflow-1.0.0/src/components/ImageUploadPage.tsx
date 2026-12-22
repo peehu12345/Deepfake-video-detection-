@@ -2,12 +2,15 @@ import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
+  Bot,
   CheckCircle2,
+  Cpu,
   Download,
   Image as ImageIcon,
   RotateCcw,
   ShieldAlert,
   UploadCloud,
+  UserCheck,
   X,
 } from "lucide-react";
 import html2canvas from "html2canvas";
@@ -129,85 +132,140 @@ function ImageUploadPage() {
       subtitle="Analyze portraits and photos using Vision Transformer AI to uncover synthetic manipulation."
     >
       {errorMessage && (
-        <div className="max-w-xl mx-auto mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
+        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
           <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {!results && (
-        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full mx-auto">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-            disabled={isLoading}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 w-full">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+              disabled={isLoading}
+            />
 
-          {!imagePreview ? (
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
-                isDragging
-                  ? "border-cyan-400 bg-cyan-500/10"
-                  : "border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]"
-              }`}
-            >
-              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
-                <UploadCloud className="h-7 w-7 text-cyan-300" />
-              </div>
-              <p className="text-base font-semibold text-white mb-1">
-                Drop your image here, or click to browse
-              </p>
-              <p className="text-xs text-slate-400">
-                Supports JPG, PNG, WEBP, BMP up to 100 MB
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <ImageIcon className="h-4 w-4 text-cyan-300 shrink-0" />
-                  <span className="text-sm font-medium text-slate-200 truncate">{imageFile?.name}</span>
-                  <span className="text-xs font-mono text-slate-400 shrink-0">
-                    ({((imageFile?.size || 0) / 1024).toFixed(0)} KB)
-                  </span>
+            {!imagePreview ? (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+                className={`cursor-pointer rounded-2xl border-2 border-dashed p-12 text-center transition-all ${
+                  isDragging
+                    ? "border-cyan-400 bg-cyan-500/10"
+                    : "border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]"
+                }`}
+              >
+                <div className="mx-auto h-16 w-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
+                  <UploadCloud className="h-8 w-8 text-cyan-300" />
                 </div>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="text-slate-400 hover:text-rose-300 p-1"
-                  aria-label="Remove image"
-                >
-                  <X size={16} />
-                </button>
+                <p className="text-lg font-semibold text-white mb-1.5">
+                  Drop your image here, or click to browse
+                </p>
+                <p className="text-sm text-slate-400">
+                  Supports JPG, PNG, WEBP, BMP up to 100 MB
+                </p>
               </div>
-              <div className="bg-black/60 rounded-2xl overflow-hidden border border-white/10">
-                <img src={imagePreview} alt="Preview" className="w-full max-h-80 object-contain mx-auto" />
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ImageIcon className="h-4 w-4 text-cyan-300 shrink-0" />
+                    <span className="text-sm font-medium text-slate-200 truncate">{imageFile?.name}</span>
+                    <span className="text-xs font-mono text-slate-400 shrink-0">
+                      ({((imageFile?.size || 0) / 1024).toFixed(0)} KB)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="text-slate-400 hover:text-rose-300 p-1"
+                    aria-label="Remove image"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <div className="bg-black/60 rounded-2xl overflow-hidden border border-white/10">
+                  <img src={imagePreview} alt="Preview" className="w-full max-h-96 object-contain mx-auto" />
+                </div>
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={isLoading || !imageFile}
+              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+            >
+              {isLoading ? "Analyzing Image..." : "Analyze Image"}
+            </Button>
+          </form>
+
+          <aside className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center">
+                  <Cpu className="h-4 w-4 text-cyan-300" />
+                </div>
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-wider text-cyan-300">Active Pipeline</p>
+                  <p className="text-sm font-semibold text-white">ViT Image Forensics (ONNX)</p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-mono text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Real vs AI
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.05] p-4">
+                <div className="flex items-center gap-2 text-emerald-300 text-xs font-mono uppercase tracking-wider mb-2">
+                  <UserCheck className="h-4 w-4" />
+                  Authentic Human Capture
+                </div>
+                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                  <li>• Consistent sensor noise grain across foreground & background</li>
+                  <li>• Natural facial proportions, teeth alignment & corneal catchlights</li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.05] p-4">
+                <div className="flex items-center gap-2 text-rose-300 text-xs font-mono uppercase tracking-wider mb-2">
+                  <Bot className="h-4 w-4" />
+                  AI Generation / Manipulation
+                </div>
+                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                  <li>• Frequency-domain diffusion artifacts & unnatural bokeh blur</li>
+                  <li>• Symmetric skin oversmoothing and warped ear/collar edges</li>
+                </ul>
               </div>
             </div>
-          )}
 
-          <Button
-            type="submit"
-            disabled={isLoading || !imageFile}
-            className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
-          >
-            {isLoading ? "Analyzing Image..." : "Analyze Image"}
-          </Button>
-        </form>
+            <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
+              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
+                <p className="text-slate-400 font-mono text-[10px] uppercase">Scoring</p>
+                <p className="text-white font-medium mt-0.5">Dual Real/Fake Probabilities</p>
+              </div>
+              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
+                <p className="text-slate-400 font-mono text-[10px] uppercase">Deliverable</p>
+                <p className="text-white font-medium mt-0.5">1-Click Client PDF Audit</p>
+              </div>
+            </div>
+          </aside>
+        </div>
       )}
 
       {results && (
-        <div className="max-w-3xl mx-auto space-y-6">
+        <div className="w-full space-y-6">
           {results.is_simulation && (
             <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-amber-200 text-sm text-center">
               Demo Simulation Mode: Trained AI weights are not loaded yet.
@@ -252,7 +310,7 @@ function ImageUploadPage() {
                 <img
                   src={getMediaUrl(`images/${results.results?.[0]?.filename || "processed.jpg"}`)}
                   alt="Analyzed media"
-                  className="w-full h-72 object-contain mx-auto"
+                  className="w-full h-96 object-contain mx-auto"
                   crossOrigin="anonymous"
                 />
               </div>

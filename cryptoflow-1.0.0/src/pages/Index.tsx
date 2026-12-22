@@ -1,8 +1,9 @@
-
 import { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
+import HumanVsAI from '@/components/HumanVsAI';
 import Features from '@/components/Features';
+import AboutUs from '@/components/AboutUs';
 import HowItWorks from '@/components/HowItWorks';
 import Testimonials from '@/components/Testimonials';
 import Pricing from '@/components/Pricing';
@@ -11,26 +12,25 @@ import CTA from '@/components/CTA';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import useScrollAnimation from '@/utils/useScrollAnimation';
-import Login from '@/components/Login';
+
 const Index = () => {
-  // Initialize scroll animations
   useScrollAnimation();
 
-  // Set page title
   useEffect(() => {
-    document.title = "Deepfake Detection";
+    document.title = "DeepFake Detector — Human vs AI Media Verification";
   }, []);
-  
+
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-[#070A13] text-slate-100">
       <Navbar />
       <Hero />
+      <HumanVsAI />
       <Features />
+      <AboutUs />
       <HowItWorks />
-      <Testimonials />
       <Pricing />
+      <Testimonials />
       <FAQ />
-
       <CTA />
       <Footer />
       <ScrollToTop />
