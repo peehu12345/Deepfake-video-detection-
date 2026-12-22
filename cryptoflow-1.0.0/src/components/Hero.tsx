@@ -1,101 +1,128 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Image as ImageIcon, ShieldCheck, Sparkles, Video } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { isAuthenticated } from "../api";
 
 const Hero = () => {
   const navigate = useNavigate();
+  const authed = isAuthenticated();
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-gradient-hero hero-glow">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-10 w-72 h-72 bg-crypto-purple/10 rounded-full filter blur-3xl animate-pulse-slow"></div>
-        <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-crypto-light-purple/10 rounded-full filter blur-3xl animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
+    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-gradient-hero forensic-grid hero-glow pt-24 pb-16">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 left-12 w-80 h-80 bg-cyan-500/10 rounded-full filter blur-3xl animate-pulse-slow" />
+        <div className="absolute bottom-1/4 right-12 w-96 h-96 bg-indigo-500/15 rounded-full filter blur-3xl animate-pulse-slow" style={{ animationDelay: '1.2s' }} />
       </div>
 
-      <div className="container mx-auto px-4 py-20 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center">
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           <div className="lg:w-1/2 animate-fade-in-left">
-            <div className="inline-flex items-center bg-white/5 backdrop-blur-sm border border-white/10 rounded-full px-4 py-1.5 mb-6">
-              <span className="text-xs font-medium text-crypto-purple mr-2">New Feature</span>
-              <span className="text-xs text-gray-300">AI-Powered Deepfake Analysis</span>
-              <ChevronRight className="h-4 w-4 text-gray-400 ml-1" />
+            <div className="inline-flex items-center gap-2 bg-cyan-500/10 border border-cyan-400/25 rounded-full px-4 py-1.5 mb-6">
+              <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+              <span className="text-xs font-mono uppercase tracking-wider text-cyan-200">
+                Vision Transformer AI · Live Media Forensics
+              </span>
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-              <span className="text-gradient">Detect Deepfakes</span> with Confidence & Clarity
+
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1] tracking-tight text-white">
+              Verify Media Authenticity with{' '}
+              <span className="text-gradient">AI Precision</span>
             </h1>
-            <p className="text-lg text-gray-300 mb-8 max-w-lg">
-              Experience seamless deepfake detection with real-time analytics, AI-powered insights, and tools for audio, video, and image verification.
+
+            <p className="text-base sm:text-lg text-slate-300 mb-8 max-w-xl leading-relaxed">
+              Detect manipulated faces in videos and images in seconds. Powered by Vision Transformer forensics with frame-by-frame confidence charts and downloadable PDF audit reports.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+
+            <div className="flex flex-col sm:flex-row gap-3.5">
               <Button
-      onClick={() => {
-        const token = localStorage.getItem('token');
-        if (token) {
-          navigate('/upload');
-        } else {
-          navigate('/login');
-        }
-      }}
-      size="lg"
-      className="bg-crypto-purple hover:bg-crypto-dark-purple text-white px-8 py-6"
-    >
-      Start Detecting
-      <ArrowRight className="ml-2 h-5 w-5" />
-    </Button>
-           {/* <Button variant="outline" size="lg" className="border-gray-700 text-white hover:bg-white/5 py-6">
-                View Demo
-                <ArrowUpRight className="ml-2 h-5 w-5" />
-              </Button>*/}
+                onClick={() => navigate(authed ? '/upload' : '/login')}
+                size="lg"
+                className="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold px-7 h-12 rounded-xl shadow-lg shadow-cyan-500/20"
+              >
+                <Video className="mr-2 h-4 w-4" />
+                Start Video Scan
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+              <Button
+                onClick={() => navigate(authed ? '/imageupload' : '/register')}
+                variant="outline"
+                size="lg"
+                className="border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] h-12 px-7 rounded-xl"
+              >
+                <ImageIcon className="mr-2 h-4 w-4 text-cyan-300" />
+                Analyze Image
+              </Button>
             </div>
-            <div className="mt-8 flex items-center space-x-6">
+
+            <div className="mt-10 grid grid-cols-3 gap-4 max-w-md pt-6 border-t border-white/10">
               <div>
-                <p className="text-2xl font-bold text-white">98%+</p>
-                <p className="text-sm text-gray-400">Detection Accuracy</p>
+                <p className="font-mono text-2xl font-bold text-white">ViT-v2</p>
+                <p className="text-xs text-slate-400 mt-0.5">Transformer Core</p>
               </div>
-              <div className="h-12 w-px bg-gray-700"></div>
               <div>
-                <p className="text-2xl font-bold text-white">100K+</p>
-                <p className="text-sm text-gray-400">Active Users</p>
+                <p className="font-mono text-2xl font-bold text-cyan-300">96%+</p>
+                <p className="text-xs text-slate-400 mt-0.5">Face Benchmark</p>
               </div>
-              <div className="h-12 w-px bg-gray-700"></div>
               <div>
-                <p className="text-2xl font-bold text-white">3M+</p>
-                <p className="text-sm text-gray-400">Media Files Analyzed</p>
+                <p className="font-mono text-2xl font-bold text-white">PDF</p>
+                <p className="text-xs text-slate-400 mt-0.5">Audit Reports</p>
               </div>
             </div>
           </div>
 
-          <div className="lg:w-1/2 mt-12 lg:mt-0 animate-fade-in-right">
-            <div className="relative max-w-md mx-auto animate-float">
-              <img 
-                src="https://plus.unsplash.com/premium_photo-1682756540097-6a887bbcf9b0?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=2071"
-                alt="Deepfake detection dashboard" 
-                className="rounded-xl shadow-2xl border border-white/10"
-              />
-              <div className="absolute -right-6 -bottom-6 bg-crypto-purple/20 backdrop-blur-md rounded-lg p-4 border border-crypto-purple/30 shadow-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 bg-green-500/20 rounded-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
+          {/* Interactive Forensic Showcase Card */}
+          <div className="lg:w-1/2 w-full max-w-lg animate-fade-in-right">
+            <div className="glass-panel rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="ml-2 text-xs font-mono text-slate-400">forensic-engine · vit_deepfake_v2</span>
+                </div>
+                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  LIVE MODEL
+                </span>
+              </div>
+
+              <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black/50 mb-5">
+                <img
+                  src="/deepfake.png"
+                  alt="AI Forensic Verification Preview"
+                  className="w-full h-56 object-cover opacity-90"
+                />
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80 animate-scanline" />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-[#070A13]/85 backdrop-blur-md border border-white/15 rounded-xl px-4 py-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                    <div>
+                      <p className="text-[11px] font-mono uppercase text-slate-400">Sample Telemetry</p>
+                      <p className="text-sm font-semibold text-white">Real vs Deepfake Classifier</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-400">Detection Confidence</p>
-                    <p className="text-lg font-bold text-green-500">95.67%</p>
-                  </div>
+                  <span className="font-mono text-sm font-bold text-cyan-300">ONNX CPU</span>
                 </div>
               </div>
-              <div className="absolute -left-6 -top-6 bg-crypto-purple/20 backdrop-blur-md rounded-lg p-4 border border-crypto-purple/30 shadow-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 bg-crypto-purple/20 rounded-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-crypto-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-white/[0.04] border border-white/10 rounded-xl p-3.5">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <span className="font-mono">AUTHENTIC SCORE</span>
+                    <ShieldCheck className="h-4 w-4 text-emerald-400" />
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-400">Security Level</p>
-                    <p className="text-lg font-bold text-white">Enterprise</p>
+                  <p className="font-mono text-xl font-bold text-emerald-300">81.6%</p>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
+                    <div className="h-full bg-emerald-400 w-[82%] rounded-full" />
+                  </div>
+                </div>
+                <div className="bg-white/[0.04] border border-white/10 rounded-xl p-3.5">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <span className="font-mono">FRAME SAMPLING</span>
+                    <Video className="h-4 w-4 text-cyan-300" />
+                  </div>
+                  <p className="font-mono text-xl font-bold text-white">9 Frames</p>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
+                    <div className="h-full bg-cyan-400 w-full rounded-full" />
                   </div>
                 </div>
               </div>

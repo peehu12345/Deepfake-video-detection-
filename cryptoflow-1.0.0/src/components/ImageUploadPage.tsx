@@ -1,31 +1,79 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  Image as ImageIcon,
+  RotateCcw,
+  ShieldAlert,
+  UploadCloud,
+  X,
+} from "lucide-react";
+import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
 import { Button } from "@/components/ui/button";
 import { API_BASE_URL, getAuthHeaders, getMediaUrl, logoutUser } from "../api";
+import WorkspaceShell from "./WorkspaceShell";
 
 function ImageUploadPage() {
   const navigate = useNavigate();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [results, setResults] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const reportRef = useRef<HTMLDivElement | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null;
+  const applyFile = (file?: File | null) => {
+    if (!file) return;
     setImageFile(file);
     setErrorMessage("");
-    if (file) {
-      setImagePreview(URL.createObjectURL(file));
-    } else {
-      setImagePreview(null);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    applyFile(e.target.files?.[0]);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    applyFile(e.dataTransfer.files?.[0]);
+  };
+
+  const resetForm = () => {
+    setResults(null);
+    setImageFile(null);
+    setImagePreview(null);
+    setErrorMessage("");
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!reportRef.current) return;
+    try {
+      const canvas = await html2canvas(reportRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#0B1020",
+      });
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`Deepfake_Image_Report_${Date.now()}.pdf`);
+    } catch (err: any) {
+      setErrorMessage("Could not generate PDF: " + (err?.message || "Unknown error"));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!imageFile) {
-      setErrorMessage("Please select an image first!");
+      setErrorMessage("Please select an image first.");
       return;
     }
     if (isLoading) return;
@@ -70,143 +118,193 @@ function ImageUploadPage() {
     }
   };
 
-  return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed"
-        style={{
-          backgroundImage:
-            "url('https://www.europarl.europa.eu/resources/library/images/20230607PHT95601/20230607PHT95601_original.jpg')",
-        }}
-      ></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/80"></div>
+  const isFake = results?.overall_prediction?.toLowerCase() === "fake";
+  const fakeProb = results?.combined_fake_prob ?? 0;
+  const realProb = 1 - fakeProb;
 
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 pt-24">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg">
-            Image Deepfake Detector
-          </h1>
-          <p className="text-xl text-gray-200 max-w-md mx-auto drop-shadow-md mb-4">
-            Upload your image and uncover the truth with AI-powered analysis
-          </p>
-          <div className="flex justify-center gap-3">
-            <Button variant="secondary" size="sm" onClick={() => navigate("/dashboard")}>
-              Scan History
+  return (
+    <WorkspaceShell
+      badge="IMAGE FORENSICS"
+      title="Image Deepfake Detection"
+      subtitle="Analyze portraits and photos using Vision Transformer AI to uncover synthetic manipulation."
+    >
+      {errorMessage && (
+        <div className="max-w-xl mx-auto mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {!results && (
+        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full mx-auto">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+            disabled={isLoading}
+          />
+
+          {!imagePreview ? (
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
+                isDragging
+                  ? "border-cyan-400 bg-cyan-500/10"
+                  : "border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]"
+              }`}
+            >
+              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
+                <UploadCloud className="h-7 w-7 text-cyan-300" />
+              </div>
+              <p className="text-base font-semibold text-white mb-1">
+                Drop your image here, or click to browse
+              </p>
+              <p className="text-xs text-slate-400">
+                Supports JPG, PNG, WEBP, BMP up to 100 MB
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <ImageIcon className="h-4 w-4 text-cyan-300 shrink-0" />
+                  <span className="text-sm font-medium text-slate-200 truncate">{imageFile?.name}</span>
+                  <span className="text-xs font-mono text-slate-400 shrink-0">
+                    ({((imageFile?.size || 0) / 1024).toFixed(0)} KB)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-slate-400 hover:text-rose-300 p-1"
+                  aria-label="Remove image"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="bg-black/60 rounded-2xl overflow-hidden border border-white/10">
+                <img src={imagePreview} alt="Preview" className="w-full max-h-80 object-contain mx-auto" />
+              </div>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={isLoading || !imageFile}
+            className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+          >
+            {isLoading ? "Analyzing Image..." : "Analyze Image"}
+          </Button>
+        </form>
+      )}
+
+      {results && (
+        <div className="max-w-3xl mx-auto space-y-6">
+          {results.is_simulation && (
+            <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-amber-200 text-sm text-center">
+              Demo Simulation Mode: Trained AI weights are not loaded yet.
+            </div>
+          )}
+
+          <div ref={reportRef} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+            <div
+              className={`rounded-2xl p-6 border flex flex-col sm:flex-row items-center justify-between gap-4 ${
+                isFake
+                  ? "bg-gradient-to-r from-rose-500/15 to-transparent border-rose-500/35"
+                  : "bg-gradient-to-r from-emerald-500/15 to-transparent border-emerald-500/35"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div
+                  className={`h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 ${
+                    isFake ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/20 text-emerald-300"
+                  }`}
+                >
+                  {isFake ? <ShieldAlert className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
+                </div>
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-widest text-slate-400">
+                    Verification Result
+                  </p>
+                  <h2 className={`font-display text-2xl sm:text-3xl font-bold ${isFake ? "text-rose-300" : "text-emerald-300"}`}>
+                    {isFake ? "DEEPFAKE DETECTED" : "AUTHENTIC IMAGE"}
+                  </h2>
+                </div>
+              </div>
+              <div className="text-center sm:text-right">
+                <p className="text-xs font-mono uppercase text-slate-400">Confidence</p>
+                <p className="font-mono text-3xl font-bold text-white">
+                  {(results.average_confidence * 100).toFixed(2)}%
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div className="bg-black/40 rounded-2xl overflow-hidden border border-white/10">
+                <img
+                  src={getMediaUrl(`images/${results.results?.[0]?.filename || "processed.jpg"}`)}
+                  alt="Analyzed media"
+                  className="w-full h-72 object-contain mx-auto"
+                  crossOrigin="anonymous"
+                />
+              </div>
+
+              <div className="space-y-5 bg-white/[0.03] border border-white/10 rounded-2xl p-5">
+                <h3 className="font-display text-lg font-semibold text-white">Probability Breakdown</h3>
+                <div>
+                  <div className="flex justify-between text-xs font-mono mb-1.5">
+                    <span className="text-emerald-300">AUTHENTIC (REAL)</span>
+                    <span className="text-white">{(realProb * 100).toFixed(2)}%</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${realProb * 100}%` }} />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs font-mono mb-1.5">
+                    <span className="text-rose-300">MANIPULATED (FAKE)</span>
+                    <span className="text-white">{(fakeProb * 100).toFixed(2)}%</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-rose-500 rounded-full" style={{ width: `${fakeProb * 100}%` }} />
+                  </div>
+                </div>
+                <p className="text-xs text-slate-400 pt-2 border-t border-white/10">
+                  Evaluated with Vision Transformer (`vit_deepfake_v2_onnx`) forensic classifier.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button
+              type="button"
+              onClick={handleDownloadPDF}
+              className="flex-1 h-12 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download PDF Report
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate("/upload")}>
-              Video Scan
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate("/audioanalysis")}>
-              Audio Scan
+            <Button
+              type="button"
+              onClick={resetForm}
+              className="flex-1 h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold"
+            >
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Scan Another Image
             </Button>
           </div>
         </div>
-
-        {errorMessage && (
-          <div className="bg-red-500/90 text-white p-4 rounded-xl mb-6 max-w-md w-full text-center shadow-lg">
-            {errorMessage}
-          </div>
-        )}
-
-        {!results && (
-          <form onSubmit={handleSubmit} className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-md w-full mx-auto">
-            <div className="mb-6">
-              <label className="block text-sm font-semibold mb-3 text-gray-700">
-                🖼️ Select an Image File
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors"
-                disabled={isLoading}
-              />
-            </div>
-
-            {imagePreview && (
-              <div className="mb-6">
-                <div className="bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-                  <img src={imagePreview} alt="Preview" className="w-full h-48 md:h-64 object-cover" />
-                </div>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold text-lg shadow-lg"
-            >
-              {isLoading ? "🔄 Analyzing..." : "🚀 Analyze Image"}
-            </Button>
-          </form>
-        )}
-
-        {results && (
-          <div className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-2xl w-full mx-auto overflow-hidden">
-            {results.is_simulation && (
-              <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 text-sm font-medium text-center">
-                Demo Simulation Mode: Trained `.h5` AI model weights are not loaded on the server yet.
-              </div>
-            )}
-
-            <div className="text-center mb-8">
-              <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Detection Results</h2>
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-xl shadow-lg inline-block">
-                <p className="text-2xl">
-                  <strong>Confidence:</strong> {(results.average_confidence * 100).toFixed(2)}%
-                </p>
-                <p className="text-2xl mt-2">
-                  Overall:{" "}
-                  <span className={`font-bold uppercase ${results.overall_prediction.toLowerCase() === "real" ? "text-green-300" : "text-red-300"}`}>
-                    {results.overall_prediction}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {results.results && results.results.length > 0 && (
-              <>
-                <h3 className="text-3xl font-semibold mb-8 text-gray-800 text-center">Image Analysis</h3>
-                <div className="grid grid-cols-1 gap-6 mb-10">
-                  {results.results.map((analysis: any, index: number) => (
-                    <div key={index} className="bg-gray-50 p-4 rounded-xl shadow-md border border-gray-200 text-center">
-                      <div className="relative overflow-hidden rounded-lg mb-4">
-                        <img
-                          src={getMediaUrl(`images/${analysis.filename || "processed.jpg"}`)}
-                          alt={`Analysis ${index + 1}`}
-                          className="w-full h-64 object-cover mx-auto"
-                        />
-                        <div className={`absolute top-2 right-2 px-3 py-1 rounded-full text-xs font-bold ${
-                          analysis.prediction.toLowerCase() === "real" ? "bg-green-500 text-white" : "bg-red-500 text-white"
-                        }`}>
-                          {analysis.prediction}
-                        </div>
-                      </div>
-                      <p className="text-sm font-medium text-gray-700 mb-1">Analysis {index + 1}</p>
-                      <p className="text-base font-semibold text-gray-900">
-                        Confidence: {(analysis.confidence * 100).toFixed(2)}%
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <Button
-              type="button"
-              onClick={() => {
-                setResults(null);
-                setImageFile(null);
-                setImagePreview(null);
-              }}
-              className="w-full bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-4 rounded-xl hover:from-red-700 hover:to-red-800 font-semibold text-lg shadow-lg"
-            >
-              🔄 Upload Another Image
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </WorkspaceShell>
   );
 }
 

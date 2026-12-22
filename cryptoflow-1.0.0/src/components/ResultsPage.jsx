@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchScanHistory, getMediaUrl } from "../api";
+import WorkspaceShell from "./WorkspaceShell";
 
 function ResultsPage() {
   const [scans, setScans] = useState([]);
@@ -29,73 +30,63 @@ function ResultsPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed"
-        style={{
-          backgroundImage:
-            "url('https://www.europarl.europa.eu/resources/library/images/20230607PHT95601/20230607PHT95601_original.jpg')",
-        }}
-      ></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/80"></div>
-
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 pt-24">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg">
-            Detection Results
-          </h1>
-          <p className="text-xl text-gray-200 max-w-md mx-auto drop-shadow-md">
-            Your saved media verification history
-          </p>
+    <WorkspaceShell
+      badge="SAVED REPORTS"
+      title="Detection Results Archive"
+      subtitle="Visual summary of your previously analyzed videos, images, and audio clips."
+    >
+      {error && (
+        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm text-center">
+          {error}
         </div>
+      )}
 
-        {error && (
-          <div className="bg-red-500/90 text-white p-4 rounded-xl mb-6 max-w-md w-full text-center">
-            {error}
+      <div className="glass-panel rounded-3xl p-6 sm:p-8">
+        {scans.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {scans.map((scan) => {
+              const preview = getPreviewUrl(scan);
+              const isFake = scan.overall_prediction.toLowerCase() === 'fake';
+              return (
+                <div key={scan.id} className="bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+                  {preview ? (
+                    <div className="relative overflow-hidden rounded-xl mb-4 bg-black/40">
+                      <img src={preview} alt={scan.filename} className="w-full h-40 object-cover" />
+                      <span
+                        className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
+                          isFake ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'
+                        }`}
+                      >
+                        {scan.overall_prediction}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="relative overflow-hidden rounded-xl mb-4 bg-white/[0.04] border border-white/10 h-40 flex items-center justify-center">
+                      <span className="text-slate-400 text-xs font-mono uppercase">{scan.media_type} Scan</span>
+                    </div>
+                  )}
+                  <p className="text-sm font-semibold text-white truncate">{scan.filename}</p>
+                  <p className="text-xs text-slate-400 mb-2">{new Date(scan.created_at).toLocaleString()}</p>
+                  <p className="text-sm font-mono font-semibold text-cyan-300">
+                    Confidence: {(scan.average_confidence * 100).toFixed(2)}%
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="text-slate-400 mb-4">No scan history yet.</p>
+            <Link
+              to="/upload"
+              className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 rounded-xl font-semibold"
+            >
+              Start New Scan
+            </Link>
           </div>
         )}
-
-        <div className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-6xl w-full mx-auto">
-          {scans.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {scans.map((scan) => {
-                const preview = getPreviewUrl(scan);
-                return (
-                  <div key={scan.id} className="bg-gray-50 p-4 rounded-xl shadow-md border border-gray-200">
-                    {preview ? (
-                      <div className="relative overflow-hidden rounded-lg mb-4">
-                        <img src={preview} alt={scan.filename} className="w-full h-36 object-cover" />
-                        <div className={`absolute top-2 right-2 px-3 py-1 rounded-full text-xs font-bold ${
-                          scan.overall_prediction.toLowerCase() === 'real' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
-                        }`}>
-                          {scan.overall_prediction}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="relative overflow-hidden rounded-lg mb-4 bg-gray-200 h-36 flex items-center justify-center">
-                        <span className="text-gray-600 text-sm font-medium uppercase">{scan.media_type} Scan</span>
-                      </div>
-                    )}
-                    <p className="text-sm font-semibold text-gray-800 truncate">{scan.filename}</p>
-                    <p className="text-xs text-gray-500 mb-2">{new Date(scan.created_at).toLocaleString()}</p>
-                    <p className="text-base font-semibold text-gray-900">
-                      Confidence: {(scan.average_confidence * 100).toFixed(2)}%
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-10">
-              <p className="text-gray-600 mb-4">No scan history yet.</p>
-              <Link to="/upload" className="px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700">
-                Start New Scan
-              </Link>
-            </div>
-          )}
-        </div>
       </div>
-    </div>
+    </WorkspaceShell>
   );
 }
 

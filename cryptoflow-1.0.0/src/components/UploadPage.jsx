@@ -1,55 +1,57 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileVideo,
+  RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { API_BASE_URL, getAuthHeaders, getMediaUrl, logoutUser } from "../api";
+import WorkspaceShell from "./WorkspaceShell";
 
 const ScanningAnimation = () => {
-  const [scanText, setScanText] = useState("Initializing neural networks...");
+  const [stepIdx, setStepIdx] = useState(0);
+  const steps = [
+    "Extracting key video frames...",
+    "Normalizing spatial face crops...",
+    "Running Vision Transformer (ViT) forensics...",
+    "Evaluating frame-by-frame probabilities...",
+    "Compiling verification report...",
+  ];
 
   useEffect(() => {
-    const texts = [
-      "Initializing deep learning models...",
-      "Extracting video frames...",
-      "Analyzing facial features...",
-      "Checking audio track consistency...",
-      "Detecting digital artifacts...",
-      "Compiling final report..."
-    ];
-    let i = 0;
     const interval = setInterval(() => {
-      i = (i + 1) % texts.length;
-      setScanText(texts[i]);
-    }, 1200);
+      setStepIdx((prev) => (prev + 1) % steps.length);
+    }, 1100);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center p-12 bg-white/95 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl max-w-md w-full mx-auto relative overflow-hidden">
-      <div className="relative w-40 h-40 mb-10">
-        <div className="absolute inset-0 border-4 border-indigo-500 rounded-full opacity-10"></div>
-        <div className="absolute inset-0 border-t-4 border-l-4 border-indigo-600 rounded-full animate-spin shadow-[0_0_15px_rgba(79,70,229,0.5)]" style={{ animationDuration: '1.5s' }}></div>
-        <div className="absolute inset-0 border-b-4 border-r-4 border-purple-500 rounded-full animate-[spin_2s_reverse_linear_infinite]"></div>
-        <div className="absolute inset-8 bg-gradient-to-tr from-indigo-500/10 to-purple-500/10 rounded-full animate-pulse shadow-inner"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-indigo-600 rounded-full shadow-[0_0_10px_rgba(79,70,229,0.8)] animate-ping"></div>
+    <div className="glass-panel rounded-3xl p-10 max-w-lg w-full mx-auto text-center relative overflow-hidden">
+      <div className="relative w-32 h-32 mx-auto mb-8">
+        <div className="absolute inset-0 rounded-full border-2 border-cyan-500/20" />
+        <div className="absolute inset-0 rounded-full border-t-2 border-l-2 border-cyan-400 animate-spin" style={{ animationDuration: '1.3s' }} />
+        <div className="absolute inset-3 rounded-full border-b-2 border-r-2 border-indigo-500 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }} />
+        <div className="absolute inset-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
+          <Sparkles className="h-8 w-8 text-cyan-300 animate-pulse" />
+        </div>
       </div>
-      <h3 className="text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4 tracking-widest uppercase font-mono z-10 drop-shadow-sm">
-        SYSTEM SCANNING
-      </h3>
-      <p className="text-gray-700 font-mono font-medium text-lg h-6 z-10 transition-opacity duration-300 text-center">
-        {scanText}
-      </p>
-      <div className="w-full bg-gray-200 rounded-full h-1.5 mt-10 overflow-hidden relative z-10">
-        <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 w-1/2 animate-[progress_1.5s_ease-in-out_infinite]"></div>
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-mono uppercase tracking-widest mb-3">
+        NEURAL ANALYSIS RUNNING
       </div>
-      <style>{`
-        @keyframes progress {
-          0% { left: -50%; }
-          100% { left: 100%; }
-        }
-      `}</style>
+      <p className="text-slate-200 font-medium text-lg min-h-[28px]">{steps[stepIdx]}</p>
+      <div className="w-full bg-white/10 rounded-full h-1.5 mt-6 overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-cyan-400 w-2/3 animate-pulse rounded-full" />
+      </div>
     </div>
   );
 };
@@ -58,45 +60,59 @@ function UploadPage() {
   const navigate = useNavigate();
   const [videoFile, setVideoFile] = useState(null);
   const [videoPreview, setVideoPreview] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [results, setResults] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const fileInputRef = useRef(null);
   const reportRef = useRef(null);
 
   const handleDownloadPDF = async () => {
     if (!reportRef.current) return;
     try {
-      const originalStyle = reportRef.current.style.transform;
-      reportRef.current.style.transform = "none";
-      const canvas = await html2canvas(reportRef.current, { scale: 2, useCORS: true });
-      reportRef.current.style.transform = originalStyle;
-
+      const canvas = await html2canvas(reportRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#0B1020",
+      });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Deepfake_Report_${Date.now()}.pdf`);
+      pdf.save(`Deepfake_Video_Report_${Date.now()}.pdf`);
     } catch (err) {
       setErrorMessage("Could not generate PDF: " + err.message);
     }
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const applyFile = (file) => {
+    if (!file) return;
     setVideoFile(file);
     setErrorMessage("");
-    if (file) {
-      setVideoPreview(URL.createObjectURL(file));
-    } else {
-      setVideoPreview(null);
-    }
+    setVideoPreview(URL.createObjectURL(file));
+  };
+
+  const handleFileChange = (e) => applyFile(e.target.files?.[0]);
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) applyFile(file);
+  };
+
+  const resetForm = () => {
+    setResults(null);
+    setVideoFile(null);
+    setVideoPreview(null);
+    setErrorMessage("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!videoFile) {
-      setErrorMessage("Please select a video first!");
+      setErrorMessage("Please select a video file first.");
       return;
     }
     if (isLoading) return;
@@ -141,169 +157,258 @@ function UploadPage() {
     }
   };
 
-  return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed"
-        style={{
-          backgroundImage:
-            "url('https://www.europarl.europa.eu/resources/library/images/20230607PHT95601/20230607PHT95601_original.jpg')",
-        }}
-      ></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/80"></div>
+  const isFake = results?.overall_prediction?.toLowerCase() === 'fake';
 
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 pt-24">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg">
-            Deepfake Detector
-          </h1>
-          <div className="flex justify-center gap-3">
-            <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard')}>
-              Scan History
+  return (
+    <WorkspaceShell
+      badge="VIDEO FORENSICS"
+      title="Video Deepfake Detection"
+      subtitle="Upload any video clip to extract frames and detect facial manipulation with Vision Transformer AI."
+    >
+      {errorMessage && (
+        <div className="max-w-xl mx-auto mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {isLoading && <ScanningAnimation />}
+
+      {!results && !isLoading && (
+        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full mx-auto">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/*"
+            onChange={handleFileChange}
+            className="hidden"
+            disabled={isLoading}
+          />
+
+          {!videoPreview ? (
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
+                isDragging
+                  ? 'border-cyan-400 bg-cyan-500/10'
+                  : 'border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]'
+              }`}
+            >
+              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
+                <UploadCloud className="h-7 w-7 text-cyan-300" />
+              </div>
+              <p className="text-base font-semibold text-white mb-1">
+                Drop your video here, or click to browse
+              </p>
+              <p className="text-xs text-slate-400">
+                Supports MP4, MOV, AVI, MKV, WEBM up to 100 MB
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <FileVideo className="h-4 w-4 text-cyan-300 shrink-0" />
+                  <span className="text-sm font-medium text-slate-200 truncate">{videoFile?.name}</span>
+                  <span className="text-xs font-mono text-slate-400 shrink-0">
+                    ({(videoFile.size / (1024 * 1024)).toFixed(2)} MB)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-slate-400 hover:text-rose-300 p-1"
+                  aria-label="Remove video"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="bg-black/60 rounded-2xl overflow-hidden border border-white/10">
+                <video src={videoPreview} controls className="w-full max-h-72 object-contain" />
+              </div>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={isLoading || !videoFile}
+            className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+          >
+            Analyze Video
+          </Button>
+        </form>
+      )}
+
+      {results && (
+        <div className="space-y-6">
+          {results.is_simulation && (
+            <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-amber-200 text-sm text-center">
+              Demo Simulation Mode: Trained `.h5` weights are not loaded for this modality yet.
+            </div>
+          )}
+
+          <div ref={reportRef} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-8">
+            {/* Verdict Banner */}
+            <div
+              className={`rounded-2xl p-6 sm:p-8 border flex flex-col md:flex-row items-center justify-between gap-6 ${
+                isFake
+                  ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/5 to-transparent border-rose-500/35'
+                  : 'bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-transparent border-emerald-500/35'
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div
+                  className={`h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 ${
+                    isFake ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
+                  }`}
+                >
+                  {isFake ? <ShieldAlert className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
+                </div>
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-1">
+                    Forensic Verdict
+                  </p>
+                  <h2 className={`font-display text-2xl sm:text-3xl font-bold ${isFake ? 'text-rose-300' : 'text-emerald-300'}`}>
+                    {isFake ? 'DEEPFAKE DETECTED' : 'AUTHENTIC MEDIA'}
+                  </h2>
+                  <p className="text-sm text-slate-300 mt-1">
+                    Analyzed {results.results.length} sampled frames from <span className="font-mono text-white">{videoFile?.name}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-6">
+                <div className="text-center">
+                  <p className="text-xs font-mono uppercase text-slate-400">Avg Confidence</p>
+                  <p className="font-mono text-3xl font-bold text-white">
+                    {(results.average_confidence * 100).toFixed(1)}%
+                  </p>
+                </div>
+                {results.combined_fake_prob !== undefined && results.combined_fake_prob !== null && (
+                  <div className="text-center pl-6 border-l border-white/10">
+                    <p className="text-xs font-mono uppercase text-slate-400">Fake Probability</p>
+                    <p className={`font-mono text-3xl font-bold ${isFake ? 'text-rose-300' : 'text-emerald-300'}`}>
+                      {(results.combined_fake_prob * 100).toFixed(1)}%
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Frame Analysis Grid */}
+            <div>
+              <h3 className="font-display text-xl font-semibold text-white mb-4">
+                Sampled Frame Analysis
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {results.results.map((frame, index) => {
+                  const frameFake = frame.prediction.toLowerCase() === 'fake';
+                  return (
+                    <div
+                      key={index}
+                      className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5 hover:border-white/20 transition-all"
+                    >
+                      <div className="relative overflow-hidden rounded-xl mb-3 bg-black/40">
+                        <img
+                          src={getMediaUrl(`frames/${frame.filename}`)}
+                          alt={`Frame ${index + 1}`}
+                          className="w-full h-44 object-cover"
+                          crossOrigin="anonymous"
+                        />
+                        <span
+                          className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
+                            frameFake
+                              ? 'bg-rose-500/90 text-white'
+                              : 'bg-emerald-500/90 text-slate-950'
+                          }`}
+                        >
+                          {frame.prediction}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                        <span className="font-mono text-slate-400">Frame #{frame.frame_index ?? index + 1}</span>
+                        <span className="font-mono font-semibold text-white">
+                          {(frame.confidence * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${frameFake ? 'bg-rose-500' : 'bg-emerald-400'}`}
+                          style={{ width: `${Math.min(100, frame.confidence * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Confidence Chart */}
+            <div className="bg-white/[0.03] rounded-2xl p-6 border border-white/10">
+              <h3 className="font-display text-lg font-semibold text-white mb-4">
+                Frame Confidence Distribution
+              </h3>
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={results.results.map((f, i) => ({
+                      name: `Fr ${i + 1}`,
+                      Score: parseFloat((f.confidence * 100).toFixed(1)),
+                    }))}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
+                    <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={12} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        border: '1px solid rgba(255,255,255,0.12)',
+                        borderRadius: '12px',
+                        color: '#f8fafc',
+                      }}
+                      formatter={(val) => [`${val}%`, 'Confidence']}
+                    />
+                    <Bar dataKey="Score" radius={[6, 6, 0, 0]}>
+                      {results.results.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={entry.prediction.toLowerCase() === 'fake' ? '#f43f5e' : '#10b981'}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
+            <Button
+              type="button"
+              onClick={handleDownloadPDF}
+              className="flex-1 h-12 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download PDF Report
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/imageupload')}>
-              Image Scan
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/audioanalysis')}>
-              Audio Scan
+            <Button
+              type="button"
+              onClick={resetForm}
+              className="flex-1 h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold"
+            >
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Scan Another Video
             </Button>
           </div>
         </div>
-
-        {errorMessage && (
-          <div className="bg-red-500/90 text-white p-4 rounded-xl mb-6 max-w-md w-full text-center shadow-lg">
-            {errorMessage}
-          </div>
-        )}
-
-        {isLoading && <ScanningAnimation />}
-
-        {!results && !isLoading && (
-          <form onSubmit={handleSubmit} className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-md w-full mx-auto">
-            <div className="mb-6">
-              <label className="block text-sm font-semibold mb-3 text-gray-700">
-                📹 Select a Video File
-              </label>
-              <input
-                type="file"
-                accept="video/*"
-                onChange={handleFileChange}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors"
-                disabled={isLoading}
-              />
-            </div>
-
-            {videoPreview && (
-              <div className="mb-6">
-                <div className="bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-                  <video src={videoPreview} controls className="w-full h-48 md:h-64 object-cover"></video>
-                </div>
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold text-lg shadow-lg"
-            >
-              {isLoading ? '🔄 Analyzing...' : '🚀 Analyze Video'}
-            </Button>
-          </form>
-        )}
-
-        {results && (
-          <div className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-6xl w-full mx-auto overflow-hidden">
-            {results.is_simulation && (
-              <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 text-sm font-medium text-center">
-                Demo Simulation Mode: Trained `.h5` AI model weights are not loaded on the server yet. Upload trained models to `backend/models/` for real inference.
-              </div>
-            )}
-
-            <div ref={reportRef} className="bg-white p-4 rounded-xl">
-              <div className="text-center mb-8">
-                <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Detection Results</h2>
-                <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-xl shadow-lg inline-block">
-                  <p className="text-2xl">
-                    <strong>Average Confidence:</strong> {(results.average_confidence * 100).toFixed(2)}%
-                  </p>
-                  <p className="text-2xl mt-2">
-                    Overall:{' '}
-                    <span className={`font-bold uppercase ${results.overall_prediction.toLowerCase() === 'real' ? 'text-green-300' : 'text-red-300'}`}>
-                      {results.overall_prediction}
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              <h3 className="text-3xl font-semibold mb-8 text-gray-800 text-center">Frame Analysis</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-                {results.results.map((frame, index) => (
-                  <div key={index} className="bg-gray-50 p-4 rounded-xl shadow-md border border-gray-200">
-                    <div className="relative overflow-hidden rounded-lg mb-4">
-                      <img
-                        src={getMediaUrl(`frames/${frame.filename}`)}
-                        alt={`Frame ${index + 1}`}
-                        className="w-full h-48 object-cover"
-                        crossOrigin="anonymous"
-                      />
-                      <div className={`absolute top-2 right-2 px-3 py-1 rounded-full text-xs font-bold ${
-                        frame.prediction.toLowerCase() === 'real' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
-                      }`}>
-                        {frame.prediction}
-                      </div>
-                    </div>
-                    <p className="text-sm font-medium text-gray-700 mb-1">Frame {index + 1}</p>
-                    <p className="text-base font-semibold text-gray-900">
-                      Confidence: {(frame.confidence * 100).toFixed(2)}%
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-12 bg-gray-50 rounded-2xl p-6 border border-gray-200">
-                <h3 className="text-2xl font-bold text-center text-gray-800 mb-6">Confidence Score Analytics</h3>
-                <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={results.results.map((f, i) => ({ name: `Fr ${i + 1}`, Score: parseFloat((f.confidence * 100).toFixed(1)), isFake: f.prediction.toLowerCase() === 'fake' }))}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                      <XAxis dataKey="name" />
-                      <YAxis domain={[0, 100]} />
-                      <Tooltip contentStyle={{ borderRadius: '10px' }} formatter={(val) => [`${val}%`, 'Confidence']} />
-                      <Bar dataKey="Score" radius={[4, 4, 0, 0]}>
-                        {results.results.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.prediction.toLowerCase() === 'fake' ? '#ef4444' : '#22c55e'} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 flex flex-col md:flex-row gap-4">
-              <Button
-                type="button"
-                onClick={handleDownloadPDF}
-                className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-4 rounded-xl hover:from-blue-600 hover:to-indigo-700 font-semibold text-lg shadow-lg"
-              >
-                📄 Download PDF Report
-              </Button>
-              <Button
-                type="button"
-                onClick={() => {
-                  setResults(null);
-                  setVideoFile(null);
-                  setVideoPreview(null);
-                }}
-                className="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white py-4 rounded-xl hover:from-red-700 hover:to-red-800 font-semibold text-lg shadow-lg"
-              >
-                🔄 Upload Another Video
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </WorkspaceShell>
   );
 }
 

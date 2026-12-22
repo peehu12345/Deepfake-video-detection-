@@ -1,7 +1,18 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  Mic,
+  RotateCcw,
+  ShieldAlert,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { API_BASE_URL, getAuthHeaders, logoutUser } from "../api";
+import WorkspaceShell from "./WorkspaceShell";
 
 function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
   const canvasRef = useRef(null);
@@ -34,11 +45,7 @@ function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
       const source = audioContext.createBufferSource();
       source.buffer = segmentBuffer;
       source.loop = true;
-
-      // Connect source directly to analyser (no audio output)
       source.connect(analyser);
-      // Do not connect analyser to destination to avoid playing sound
-
       source.start();
 
       audioContextRef.current = audioContext;
@@ -51,7 +58,7 @@ function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
         const ctx = canvas.getContext('2d');
         analyser.getByteFrequencyData(dataArray);
 
-        ctx.fillStyle = 'rgb(0, 0, 0)';
+        ctx.fillStyle = '#090D18';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         const barWidth = (canvas.width / bufferLength) * 2.5;
@@ -59,14 +66,8 @@ function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
 
         for (let i = 0; i < bufferLength; i++) {
           const barHeight = dataArray[i];
-
-          const r = barHeight + 25 * (i / bufferLength);
-          const g = 250 * (i / bufferLength);
-          const b = 50;
-
-          ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          ctx.fillStyle = segment.prediction.toLowerCase() === 'real' ? '#10b981' : '#f43f5e';
           ctx.fillRect(x, canvas.height - barHeight / 2, barWidth, barHeight / 2);
-
           x += barWidth + 1;
         }
 
@@ -79,39 +80,30 @@ function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
     setupVisualizer();
 
     return () => {
-      if (animationId) {
-        cancelAnimationFrame(animationId);
-      }
-      if (sourceRef.current) {
-        sourceRef.current.stop();
-      }
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
-      }
+      if (animationId) cancelAnimationFrame(animationId);
+      if (sourceRef.current) sourceRef.current.stop();
+      if (audioContextRef.current) audioContextRef.current.close();
     };
-  }, [audioBuffer, sampleRate, index]);
+  }, [audioBuffer, sampleRate, index, segment.prediction]);
+
+  const segFake = segment.prediction.toLowerCase() === 'fake';
 
   return (
-    <div className="bg-gray-50 p-4 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-200">
-      <div className="relative overflow-hidden rounded-lg mb-4 bg-gray-100 h-48 flex items-center justify-center">
-        <canvas
-          ref={canvasRef}
-          width={300}
-          height={200}
-          className="w-full h-full"
-        />
+    <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
+      <div className="relative overflow-hidden rounded-xl mb-3 bg-[#090D18] h-36 flex items-center justify-center border border-white/5">
+        <canvas ref={canvasRef} width={300} height={140} className="w-full h-full" />
+        <span
+          className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
+            segFake ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'
+          }`}
+        >
+          {segment.prediction}
+        </span>
       </div>
-      <div className={`inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${
-        segment.prediction.toLowerCase() === 'real' 
-          ? 'bg-green-500 text-white' 
-          : 'bg-red-500 text-white'
-      }`}>
-        {segment.prediction}
+      <div className="flex items-center justify-between text-xs text-slate-300">
+        <span className="font-mono text-slate-400">Segment {index + 1}</span>
+        <span className="font-mono font-semibold text-white">{(segment.confidence * 100).toFixed(1)}%</span>
       </div>
-      <p className="text-sm font-medium text-gray-700 mb-1">Segment {index + 1}</p>
-      <p className="text-base font-semibold text-gray-900">
-        Confidence: {segment.confidence.toFixed(4)}
-      </p>
     </div>
   );
 }
@@ -120,70 +112,74 @@ function AudioUploadPage() {
   const navigate = useNavigate();
   const [audioFile, setAudioFile] = useState(null);
   const [audioPreview, setAudioPreview] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [results, setResults] = useState(null);
   const [audioBuffer, setAudioBuffer] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [modelNotice, setModelNotice] = useState('');
+  const fileInputRef = useRef(null);
 
-  // Handle file input
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const applyFile = (file) => {
+    if (!file) return;
     setAudioFile(file);
-    setErrorMessage(''); // Clear previous errors
-
-    if (file) {
-      setAudioPreview(URL.createObjectURL(file));
-    } else {
-      setAudioPreview(null);
-    }
+    setErrorMessage('');
+    setModelNotice('');
+    setAudioPreview(URL.createObjectURL(file));
   };
 
-  // Decode audio buffer
+  const handleFileChange = (e) => applyFile(e.target.files?.[0]);
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    applyFile(e.dataTransfer.files?.[0]);
+  };
+
+  const resetForm = () => {
+    setResults(null);
+    setAudioFile(null);
+    setAudioPreview(null);
+    setAudioBuffer(null);
+    setErrorMessage('');
+    setModelNotice('');
+  };
+
   useEffect(() => {
     let cancelled = false;
     const decodeAudio = async () => {
       if (!audioFile || !results || audioBuffer) return;
-
       try {
         const arrayBuffer = await audioFile.arrayBuffer();
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
         const buffer = await audioContext.decodeAudioData(arrayBuffer);
-        if (!cancelled) {
-          setAudioBuffer(buffer);
-        }
+        if (!cancelled) setAudioBuffer(buffer);
         audioContext.close();
       } catch (error) {
         console.error('Audio decode error:', error);
       }
     };
-
     decodeAudio();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [audioFile, results, audioBuffer]);
 
-  // Handle upload
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!audioFile) {
-      setErrorMessage("Please select an audio first!");
+      setErrorMessage("Please select an audio file first.");
       return;
     }
 
     const token = localStorage.getItem('token');
     if (!token) {
-      setErrorMessage("Please log in to upload audio.");
       navigate('/login');
       return;
     }
 
     if (isLoading) return;
-
     setIsLoading(true);
     setErrorMessage('');
+    setModelNotice('');
 
     const formData = new FormData();
     formData.append("file", audioFile);
@@ -195,149 +191,173 @@ function AudioUploadPage() {
         headers: getAuthHeaders(),
       });
 
-      console.log('Response status:', response.status); // Debug log
-      console.log('Response headers:', [...response.headers.entries()]); // Debug log
-
       const responseText = await response.text();
-      console.log('Response text:', responseText); // Debug log
-
-      let data;
+      let data = null;
       try {
         data = JSON.parse(responseText);
-      } catch (jsonError) {
-        console.error('JSON parse error:', jsonError);
+      } catch {
         if (!response.ok) {
-          setErrorMessage(`Server error (Status: ${response.status}). Response: ${responseText || 'No body'}`);
+          setErrorMessage(`Server error (Status: ${response.status}).`);
           return;
         }
       }
 
-      if (response.ok) {
-        if (data && data.average_confidence !== undefined) {
-          setResults(data);
-        } else {
-          setErrorMessage("Unexpected response format from server.");
-        }
+      if (response.ok && data?.average_confidence !== undefined) {
+        setResults(data);
+      } else if (response.status === 401) {
+        logoutUser();
+        navigate('/login');
+      } else if (response.status === 503) {
+        setModelNotice(data?.detail || "Audio classifier weights are not installed on the server yet.");
       } else {
-        // Handle specific status codes
-        if (response.status === 401) {
-          logoutUser();
-          setErrorMessage("Session expired. Please log in again.");
-          setTimeout(() => navigate('/login'), 1000);
-          return;
-        } else if (response.status === 400) {
-          setErrorMessage(data?.detail || "Bad request. Please check your file.");
-        } else if (response.status === 500) {
-          setErrorMessage(data?.detail || "Server internal error. Please try again later.");
-        } else {
-          setErrorMessage(`Upload failed (Status: ${response.status}). ${data?.error || data?.detail || 'Unknown server error'}`);
-        }
+        setErrorMessage(data?.detail || data?.error || "Audio analysis failed.");
       }
     } catch (error) {
-      console.error('Fetch error:', error);
       setErrorMessage("Network error: " + error.message);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const isFake = results?.overall_prediction?.toLowerCase() === 'fake';
+
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed"
-        style={{
-          backgroundImage:
-            "url('https://www.europarl.europa.eu/resources/library/images/20230607PHT95601/20230607PHT95601_original.jpg')",
-        }}
-      ></div>
-
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/50 to-black/80"></div>
-
-      {/* Content */}
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-4">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg">
-            Audio Deepfake Detector
-          </h1>
-          <p className="text-xl text-gray-200 max-w-md mx-auto drop-shadow-md">
-            Upload your audio and uncover the truth with AI-powered analysis
-          </p>
-        </div>
-
-        {/* Error Message */}
-        {errorMessage && (
-          <div className="bg-red-500/90 text-white p-4 rounded-xl mb-6 max-w-md w-full text-center shadow-lg">
-            {errorMessage}
+    <WorkspaceShell
+      badge="AUDIO FORENSICS"
+      title="Audio Deepfake Detection"
+      subtitle="Inspect voice clips segment-by-segment for synthetic speech and voice cloning artifacts."
+    >
+      {modelNotice && (
+        <div className="max-w-xl mx-auto mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-5 text-cyan-100 text-sm space-y-3">
+          <div className="flex items-start gap-3">
+            <Info className="h-5 w-5 text-cyan-300 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-white mb-1">Audio Model Setup Pending</p>
+              <p className="text-slate-300">{modelNotice}</p>
+            </div>
           </div>
-        )}
+          <div className="flex gap-2 pl-8">
+            <Button size="sm" variant="secondary" onClick={() => navigate('/upload')}>
+              Try Video Scan
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => navigate('/imageupload')}>
+              Try Image Scan
+            </Button>
+          </div>
+        </div>
+      )}
 
-        {/* Upload Form */}
-        {!results && (
-          <form onSubmit={handleSubmit} className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-md w-full mx-auto">
-            <div className="mb-6">
-              <label className="block text-sm font-semibold mb-3 text-gray-700">
-                🎵 Select an Audio File
-              </label>
-              <div className="relative">
-                <input
-                  type="file"
-                  accept="audio/*"
-                  onChange={handleFileChange}
-                  className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors"
-                  disabled={isLoading}
-                />
+      {errorMessage && (
+        <div className="max-w-xl mx-auto mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {!results && (
+        <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 max-w-xl w-full mx-auto">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="audio/*"
+            onChange={handleFileChange}
+            className="hidden"
+            disabled={isLoading}
+          />
+
+          {!audioPreview ? (
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-all ${
+                isDragging
+                  ? 'border-cyan-400 bg-cyan-500/10'
+                  : 'border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]'
+              }`}
+            >
+              <div className="mx-auto h-14 w-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
+                <UploadCloud className="h-7 w-7 text-cyan-300" />
+              </div>
+              <p className="text-base font-semibold text-white mb-1">
+                Drop your audio file here, or click to browse
+              </p>
+              <p className="text-xs text-slate-400">
+                Supports WAV, MP3, OGG, FLAC, M4A up to 100 MB
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Mic className="h-4 w-4 text-cyan-300 shrink-0" />
+                  <span className="text-sm font-medium text-slate-200 truncate">{audioFile?.name}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-slate-400 hover:text-rose-300 p-1"
+                  aria-label="Remove audio"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="bg-white/[0.03] rounded-2xl p-4 border border-white/10">
+                <audio src={audioPreview} controls className="w-full" />
               </div>
             </div>
+          )}
 
-            {/* Audio Preview */}
-            {audioPreview && (
-              <div className="mb-6">
-                <div className="bg-gray-900 rounded-xl overflow-hidden shadow-lg p-4">
-                  <audio
-                    src={audioPreview}
-                    controls
-                    className="w-full"
-                  ></audio>
+          <Button
+            type="submit"
+            disabled={isLoading || !audioFile}
+            className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+          >
+            {isLoading ? 'Analyzing Audio...' : 'Analyze Audio'}
+          </Button>
+        </form>
+      )}
+
+      {results && (
+        <div className="space-y-6">
+          {results.is_simulation && (
+            <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-amber-200 text-sm text-center">
+              Demo Simulation Mode: Trained `.h5` audio models are not loaded on the server yet.
+            </div>
+          )}
+
+          <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+            <div
+              className={`rounded-2xl p-6 border flex flex-col sm:flex-row items-center justify-between gap-4 ${
+                isFake
+                  ? 'bg-gradient-to-r from-rose-500/15 to-transparent border-rose-500/35'
+                  : 'bg-gradient-to-r from-emerald-500/15 to-transparent border-emerald-500/35'
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`h-14 w-14 rounded-2xl flex items-center justify-center ${isFake ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
+                  {isFake ? <ShieldAlert className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
+                </div>
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-widest text-slate-400">Audio Verdict</p>
+                  <h2 className={`font-display text-2xl font-bold ${isFake ? 'text-rose-300' : 'text-emerald-300'}`}>
+                    {isFake ? 'SYNTHETIC AUDIO DETECTED' : 'AUTHENTIC VOICE'}
+                  </h2>
                 </div>
               </div>
-            )}
-
-            <Button 
-              type="submit" 
-              disabled={isLoading || !audioFile}
-              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl hover:from-indigo-700 hover:to-purple-700 font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-            >
-              {isLoading ? '🔄 Analyzing...' : '🚀 Analyze Audio'}
-            </Button>
-          </form>
-        )}
-
-        {/* Results Section */}
-        {results && (
-          <div className="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20 max-w-6xl w-full mx-auto overflow-hidden">
-            {results.is_simulation && (
-              <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 text-sm font-medium text-center">
-                Demo Simulation Mode: Trained `.h5` audio models are not loaded on the server yet.
-              </div>
-            )}
-            <div className="text-center mb-8">
-              <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Detection Results</h2>
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-xl shadow-lg inline-block">
-                <p className="text-2xl">
-                  <strong>Average Confidence:</strong> {results.average_confidence.toFixed(6)}
-                </p>
-                <p className="text-2xl mt-2">
-                  Overall: <span className={`font-bold ${results.overall_prediction.toLowerCase() === 'real' ? 'text-green-300' : 'text-red-300'}`}>
-                    {results.overall_prediction.toLowerCase()}
-                  </span>
+              <div className="text-center sm:text-right">
+                <p className="text-xs font-mono uppercase text-slate-400">Avg Confidence</p>
+                <p className="font-mono text-3xl font-bold text-white">
+                  {(results.average_confidence * 100).toFixed(2)}%
                 </p>
               </div>
             </div>
 
-            <h3 className="text-3xl font-semibold mb-8 text-gray-800 text-center">Segment Analysis</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {results.results.map((segment, index) => (
                 <SegmentCard
                   key={index}
@@ -348,24 +368,21 @@ function AudioUploadPage() {
                 />
               ))}
             </div>
+          </div>
 
+          <div className="max-w-md mx-auto">
             <Button
               type="button"
-              onClick={() => {
-                setResults(null);
-                setAudioFile(null);
-                setAudioPreview(null);
-                setAudioBuffer(null);
-                setErrorMessage('');
-              }}
-              className="w-full bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-4 rounded-xl hover:from-red-700 hover:to-red-800 font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+              onClick={resetForm}
+              className="w-full h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-semibold"
             >
-              🔄 Upload Another Audio
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Analyze Another Audio
             </Button>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </WorkspaceShell>
   );
 }
 

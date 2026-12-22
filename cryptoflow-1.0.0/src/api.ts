@@ -114,6 +114,15 @@ export const clearScanHistory = async () => {
   }
 };
 
+export const deleteScanRecord = async (scanId: string) => {
+  try {
+    const res = await API.delete(`/api/results/${scanId}`);
+    return res.data;
+  } catch (err) {
+    throw new Error(extractErrorMessage(err, "Failed to delete scan record"));
+  }
+};
+
 export const getCurrentUser = () => {
   const user = localStorage.getItem("user");
   try {

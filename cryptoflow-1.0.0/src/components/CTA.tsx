@@ -1,48 +1,43 @@
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { isAuthenticated } from '../api';
 
 const CTA = () => {
   const navigate = useNavigate();
+  const authed = isAuthenticated();
+
   return (
-    <section className="py-24 bg-gradient-to-b from-crypto-blue to-[#12141C] relative overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-crypto-purple/10 rounded-full filter blur-3xl animate-pulse-slow"></div>
-        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-crypto-light-purple/10 rounded-full filter blur-3xl animate-pulse-slow" style={{ animationDelay: '1.5s' }}></div>
-      </div>
-      
+    <section className="py-24 bg-[#0A0F1D] border-t border-white/5 relative overflow-hidden">
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 md:p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6 animate-fade-in">
-            Ready to revolutionize your <span className="text-gradient">deepfake detection</span>?
+        <div className="max-w-4xl mx-auto glass-panel rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl" />
+
+          <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-white">
+            Ready to Verify Your <span className="text-gradient">Media Files?</span>
           </h2>
-          <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto animate-fade-in" style={{ animationDelay: '0.2s' }}>
-            Join thousands of users who have already upgraded their media verification experience with DeepFakeDetector. Analyze audio, video, and images today with zero risk.
+          <p className="text-slate-300 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
+            Upload a video or portrait photo to get instant AI-backed authenticity scores, frame breakdowns, and exportable PDF forensic reports.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 animate-fade-in" style={{ animationDelay: '0.4s' }}>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Button
               size="lg"
-              className="bg-crypto-purple hover:bg-crypto-dark-purple text-white px-8 py-6"
-              onClick={() => {
-                const token = localStorage.getItem('token');
-                if (token) {
-                  navigate('/upload');
-                } else {
-                  navigate('/login');
-                }
-              }}
+              className="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold px-8 h-12 rounded-xl shadow-lg shadow-cyan-500/20"
+              onClick={() => navigate(authed ? '/upload' : '/register')}
             >
-              Get Started for Free
-              <ArrowRight className="ml-2 h-5 w-5" />
+              {authed ? 'Open Forensic Studio' : 'Get Started Free'}
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-            <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/5 py-6">
-              Schedule Demo
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] h-12 px-8 rounded-xl"
+              onClick={() => navigate(authed ? '/dashboard' : '/login')}
+            >
+              {authed ? 'View Scan History' : 'Sign In'}
             </Button>
           </div>
-          <p className="mt-6 text-sm text-gray-400 animate-fade-in" style={{ animationDelay: '0.6s' }}>
-            No credit card required. Cancel anytime.
-          </p>
         </div>
       </div>
     </section>
