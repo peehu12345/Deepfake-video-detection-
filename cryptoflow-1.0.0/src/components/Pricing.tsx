@@ -29,16 +29,16 @@ const Pricing = () => {
   };
 
   return (
-    <section id="pricing" className="py-24 bg-[#070A13] border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-14">
+    <section id="pricing" className="py-12 sm:py-16 lg:py-24 bg-[#070A13] border-t border-white/5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8 sm:mb-12">
           <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-3">
-            Plans & Billing
+            Plans &amp; Billing
           </p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-white">
-            Transparent <span className="text-gradient">Pricing & Payment</span> Options
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mb-3 text-white">
+            Transparent <span className="text-gradient">Pricing &amp; Payment</span> Options
           </h2>
-          <p className="text-slate-400 max-w-2xl mx-auto mb-8">
+          <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto mb-6">
             Start free or upgrade for client-scale deepfake detection, priority processing, and enterprise billing.
           </p>
 
@@ -76,7 +76,7 @@ const Pricing = () => {
                   Most Popular
                 </div>
               )}
-              <div className="p-7 flex-1 flex flex-col">
+              <div className="p-5 sm:p-7 flex-1 flex flex-col">
                 <h3 className="font-display text-xl font-semibold mb-2 text-white">{plan.name}</h3>
                 <div className="mb-3">
                   <span className="font-display text-4xl font-bold text-white">
@@ -116,7 +116,7 @@ const Pricing = () => {
         </div>
 
         {/* Payment Methods & Client Trust Strip */}
-        <div className="mt-10 glass-panel rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+        <div className="mt-8 glass-panel rounded-2xl p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center shrink-0">
               <CreditCard className="h-5 w-5 text-cyan-300" />
@@ -159,7 +159,7 @@ const Pricing = () => {
       {/* Interactive Payment / Checkout Modal */}
       {selectedPlan && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-7 relative border border-white/15">
+          <div className="glass-panel rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 relative border border-white/15">
             <button
               type="button"
               onClick={() => setSelectedPlan(null)}

@@ -76,19 +76,21 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero forensic-grid flex items-center justify-center relative overflow-x-hidden py-14 px-6">
-      <Link
-        to="/"
-        className="fixed top-5 left-6 z-20 inline-flex items-center gap-2 text-sm text-slate-200 hover:text-cyan-300 bg-[#070A13]/80 border border-white/15 backdrop-blur-md px-4 py-2 rounded-full transition-colors"
-      >
-        <ArrowLeft size={16} />
-        Back to Home
-      </Link>
+    <div className="min-h-screen bg-gradient-hero forensic-grid flex flex-col items-center justify-center relative overflow-x-hidden py-6 sm:py-10 px-4 sm:px-6">
+      <div className="w-full max-w-6xl mb-4 lg:mb-0 lg:fixed lg:top-5 lg:left-6 lg:w-auto z-20 flex">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-200 hover:text-cyan-300 bg-[#070A13]/85 border border-white/15 backdrop-blur-md px-3.5 py-2 rounded-full transition-colors"
+        >
+          <ArrowLeft size={15} />
+          Back to Home
+        </Link>
+      </div>
 
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10 pt-8 lg:pt-0">
+      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
         {/* Left Side: Full-Clarity 3D Video Showcase */}
-        <div className="lg:col-span-6 space-y-5">
-          <div className="glass-panel rounded-3xl p-4 overflow-hidden">
+        <div className="lg:col-span-6 space-y-4">
+          <div className="glass-panel rounded-3xl p-3 sm:p-4 overflow-hidden">
             <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-black aspect-video lg:aspect-[4/3]">
               <video
                 autoPlay
@@ -98,15 +100,16 @@ function Login() {
                 className="w-full h-full object-cover"
                 src="/A_cinematic_3d_202509101317.mp4"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#070A13]/90 via-transparent to-black/20 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#070A13]/85 via-transparent to-black/20 pointer-events-none" />
 
-              <div className="absolute top-4 left-4 inline-flex items-center gap-2 bg-[#070A13]/80 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5">
-                <ShieldCheck className="h-4 w-4 text-cyan-300" />
-                <span className="text-xs font-mono text-white">DeepFakeDetector Workspace</span>
+              <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 inline-flex items-center gap-1.5 sm:gap-2 bg-[#070A13]/80 backdrop-blur-md border border-white/15 rounded-full px-3 py-1 sm:py-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-cyan-300 shrink-0" />
+                <span className="text-[11px] sm:text-xs font-mono text-white">DeepFakeDetector</span>
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4 space-y-2.5">
-                <h2 className="font-display text-2xl font-bold text-white leading-snug">
+              {/* Desktop caption overlay */}
+              <div className="hidden sm:block absolute bottom-4 left-4 right-4 space-y-2.5">
+                <h2 className="font-display text-xl lg:text-2xl font-bold text-white leading-snug">
                   Human Authenticity vs AI Synthesis
                 </h2>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -121,12 +124,29 @@ function Login() {
                 </div>
               </div>
             </div>
+
+            {/* Mobile caption cleanly below video (zero text collision) */}
+            <div className="sm:hidden pt-3 px-1 space-y-2.5">
+              <p className="font-display text-base font-bold text-white">
+                Human Authenticity vs AI Synthesis
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-emerald-500/[0.08] border border-emerald-500/30 rounded-xl px-2.5 py-2 flex items-center gap-1.5">
+                  <UserCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span className="text-[11px] text-emerald-200 font-medium truncate">Human Biometrics</span>
+                </div>
+                <div className="bg-rose-500/[0.08] border border-rose-500/30 rounded-xl px-2.5 py-2 flex items-center gap-1.5">
+                  <Bot className="h-3.5 w-3.5 text-rose-400 shrink-0" />
+                  <span className="text-[11px] text-rose-200 font-medium truncate">AI Deepfake Catch</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Right Side: Auth Form */}
         <div className="lg:col-span-6 max-w-md w-full mx-auto">
-          <div className="glass-panel rounded-3xl p-7 sm:p-8">
+          <div className="glass-panel rounded-3xl p-5 sm:p-8">
             <div className="mb-6">
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
                 {isRegister ? 'Create your account' : 'Sign in to Forensic Lab'}

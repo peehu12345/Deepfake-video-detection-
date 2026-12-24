@@ -1,4 +1,4 @@
-import { Building2, FileCheck2, Globe2, Lock, Newspaper, Scale, ShieldCheck, UserCheck } from 'lucide-react';
+import { Building2, Cpu, FileCheck2, Globe2, Lock, Newspaper, Scale, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 
 const AboutUs = () => {
   const useCases = [
@@ -24,21 +24,28 @@ const AboutUs = () => {
     },
   ];
 
+  const highlights = [
+    { label: "Core AI Engine", value: "ViT-v2 ONNX", icon: Cpu },
+    { label: "Video Pipeline", value: "9-Frame Analysis", icon: Sparkles },
+    { label: "Audit Records", value: "1-Click PDF", icon: FileCheck2 },
+    { label: "Access Security", value: "JWT + SQLite", icon: ShieldCheck },
+  ];
+
   return (
-    <section id="about" className="py-24 bg-[#0A0F1D] border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5 space-y-6">
+    <section id="about" className="py-12 sm:py-16 lg:py-24 bg-[#0A0F1D] border-t border-white/5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-5 space-y-5">
             <p className="text-xs font-mono uppercase tracking-widest text-cyan-300">
               About DeepFake Detector
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
               Restoring Digital Trust in an Era of <span className="text-gradient">Synthetic Media</span>
             </h2>
-            <p className="text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               DeepFake Detector combines Vision Transformer deep learning, automated video frame extraction, and persistent audit history into a fast web platform built for real-world client teams.
             </p>
-            <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4">
                 <Lock className="h-5 w-5 text-cyan-300 mb-2" />
                 <p className="font-semibold text-white text-sm">Private Workspace</p>
@@ -47,29 +54,44 @@ const AboutUs = () => {
               <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4">
                 <FileCheck2 className="h-5 w-5 text-emerald-300 mb-2" />
                 <p className="font-semibold text-white text-sm">Client-Ready Reports</p>
-                <p className="text-xs text-slate-400 mt-1">One-click PDF export with chart & frame breakdown.</p>
+                <p className="text-xs text-slate-400 mt-1">One-click PDF export with chart &amp; frame breakdown.</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-4 text-xs font-mono text-slate-400 pt-2">
+            <div className="flex flex-wrap gap-4 text-xs font-mono text-slate-400 pt-1">
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-cyan-300" /> FastAPI + ONNX Runtime</span>
               <span className="inline-flex items-center gap-1.5"><Globe2 className="h-4 w-4 text-indigo-300" /> Cloud Hosted 24/7</span>
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             {useCases.map(({ icon: Icon, title, desc }, idx) => (
               <div
                 key={idx}
-                className="glass-panel rounded-2xl p-6 hover:border-cyan-400/35 transition-all"
+                className="glass-panel rounded-2xl p-5 sm:p-6 hover:border-cyan-400/35 transition-all"
               >
                 <div className="h-11 w-11 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center mb-4">
                   <Icon className="h-5 w-5 text-cyan-300" />
                 </div>
-                <h3 className="font-display text-lg font-semibold text-white mb-2">{title}</h3>
+                <h3 className="font-display text-base sm:text-lg font-semibold text-white mb-2">{title}</h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Platform Architecture Strip */}
+        <div className="glass-panel rounded-2xl p-4 sm:p-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {highlights.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center shrink-0">
+                <Icon className="h-5 w-5 text-cyan-300" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 truncate">{label}</p>
+                <p className="text-sm font-semibold text-white truncate">{value}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

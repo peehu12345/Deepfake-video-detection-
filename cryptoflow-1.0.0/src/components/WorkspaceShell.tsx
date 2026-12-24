@@ -34,20 +34,20 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
       <Navbar />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-16">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-mono tracking-wider uppercase mb-4">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-12 sm:pb-16">
+        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-8">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-mono tracking-wider uppercase mb-3.5">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
             {badge}
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
+          <h1 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-2.5">
             {title}
           </h1>
-          <p className="text-slate-400 text-base sm:text-lg">{subtitle}</p>
+          <p className="text-slate-400 text-sm sm:text-lg">{subtitle}</p>
         </div>
 
         {showModeTabs && (
-          <div className="flex flex-wrap justify-center gap-2 mb-10">
+          <div className="flex flex-wrap justify-center gap-2 mb-7 sm:mb-10">
             {MODES.map(({ to, label, icon: Icon }) => {
               const active = location.pathname === to;
               return (

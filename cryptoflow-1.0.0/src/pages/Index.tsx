@@ -24,10 +24,10 @@ const Index = () => {
     <div className="min-h-screen overflow-x-hidden bg-[#070A13] text-slate-100">
       <Navbar />
       <Hero />
-      <HumanVsAI />
-      <Features />
       <AboutUs />
+      <HumanVsAI />
       <HowItWorks />
+      <Features />
       <Pricing />
       <Testimonials />
       <FAQ />

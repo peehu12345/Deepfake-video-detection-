@@ -70,7 +70,7 @@ const Navbar = () => {
           : 'bg-[#070A13]/50 backdrop-blur-md border-b border-white/5 py-4'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0">
           <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20">
             <div className="h-full w-full rounded-[10px] bg-[#070A13] flex items-center justify-center">
@@ -104,14 +104,6 @@ const Navbar = () => {
           <span className="h-4 w-px bg-white/10 mx-1" />
           <button
             type="button"
-            onClick={() => scrollToSection('human-vs-ai')}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
-          >
-            <Sparkles size={14} className="text-cyan-300" />
-            Human vs AI
-          </button>
-          <button
-            type="button"
             onClick={() => scrollToSection('about')}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
           >
@@ -120,11 +112,19 @@ const Navbar = () => {
           </button>
           <button
             type="button"
+            onClick={() => scrollToSection('human-vs-ai')}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
+          >
+            <Sparkles size={14} className="text-cyan-300" />
+            Human vs AI
+          </button>
+          <button
+            type="button"
             onClick={() => scrollToSection('pricing')}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
           >
             <CreditCard size={14} className="text-emerald-300" />
-            Plans & Pay
+            Plans &amp; Pay
           </button>
         </div>
 
@@ -177,7 +177,7 @@ const Navbar = () => {
 
       {isMobileMenuOpen && (
         <div className="lg:hidden bg-[#0A0E1B]/95 backdrop-blur-xl border-b border-white/10 absolute top-full left-0 w-full py-4 shadow-2xl">
-          <div className="max-w-7xl mx-auto px-6 flex flex-col gap-2">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-2">
             {appLinks.map(({ to, label, icon: Icon }) => {
               const active = isActive(to);
               return (
@@ -198,17 +198,17 @@ const Navbar = () => {
             })}
             <button
               type="button"
-              onClick={() => scrollToSection('human-vs-ai')}
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white text-left"
-            >
-              <Sparkles size={17} /> Human vs AI
-            </button>
-            <button
-              type="button"
               onClick={() => scrollToSection('about')}
               className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white text-left"
             >
               <Info size={17} /> About Us
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('human-vs-ai')}
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white text-left"
+            >
+              <Sparkles size={17} /> Human vs AI
             </button>
             <button
               type="button"

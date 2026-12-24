@@ -32,10 +32,10 @@ const ScrollToTop = () => {
       {isVisible && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-8 right-8 z-40 bg-crypto-purple/80 backdrop-blur-sm hover:bg-crypto-purple text-white p-3 rounded-full shadow-lg transition-all duration-300 animate-fade-in"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 bg-slate-900/90 backdrop-blur-md border border-white/15 hover:border-cyan-400/50 text-cyan-300 p-2.5 sm:p-3 rounded-full shadow-lg transition-all duration-300 animate-fade-in"
           aria-label="Scroll to top"
         >
-          <ChevronUp className="h-6 w-6" />
+          <ChevronUp className="h-5 w-5 sm:h-6 sm:w-6" />
         </button>
       )}
     </>
