@@ -32,11 +32,11 @@ const Pricing = () => {
     <section id="pricing" className="py-12 sm:py-16 lg:py-20 bg-white border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-3">
-            Plans &amp; billing
+          <span className="inline-block text-[11px] font-mono uppercase tracking-wider font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-md mb-3">
+            PLANS &amp; BILLING
           </span>
           <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-[-0.025em] mb-3 text-slate-900">
-            Simple plans for teams and APIs
+            Simple Plans for <span className="text-gradient">TEAMS &amp; APIS</span>
           </h2>
           <p className="text-sm sm:text-base text-slate-600 mb-6">
             Start with the free developer tier or preview client billing with Card, UPI, and Enterprise invoicing.
@@ -72,8 +72,8 @@ const Pricing = () => {
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               {plan.highlighted && (
-                <div className="bg-slate-900 text-white text-center py-1.5 text-[11px] font-medium tracking-wide uppercase">
-                  Most popular
+                <div className="bg-slate-900 text-white text-center py-1.5 text-[11px] font-mono font-semibold tracking-wider uppercase">
+                  MOST POPULAR
                 </div>
               )}
               <div className="p-5 sm:p-7 flex-1 flex flex-col">

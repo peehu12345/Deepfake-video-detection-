@@ -7,6 +7,7 @@ from typing import Dict, Optional
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
+from PIL import Image
 import numpy as np
 
 logger = logging.getLogger(__name__)
@@ -26,7 +27,11 @@ USE_PRETRAINED_IMAGE_ONNX = os.getenv("USE_PRETRAINED_IMAGE_ONNX", "true").strip
     "yes",
 )
 DEFAULT_IMAGE_ONNX_URL = (
-    "https://huggingface.co/onnx-community/Deep-Fake-Detector-v2-Model-ONNX"
+    "https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT"
+    "/resolve/main/onnx/model.onnx"
+)
+DEFAULT_AI_SCENE_ONNX_URL = (
+    "https://huggingface.co/prithivMLmods/AI-vs-Deepfake-vs-Real-ONNX"
     "/resolve/main/onnx/model_quantized.onnx"
 )
 
@@ -66,15 +71,124 @@ class DummyModel:
         return np.hstack((real_probs, fake_probs))
 
 
-class OnnxViTImageModel:
-    """ONNX Runtime wrapper for Vision Transformer deepfake image/frame classification."""
+def _create_ort_session(onnx_path: str):
+    import onnxruntime as ort
+
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 2
+    opts.inter_op_num_threads = 1
+    return ort.InferenceSession(onnx_path, sess_options=opts, providers=["CPUExecutionProvider"])
+
+
+class CommunityForensicsViTModel:
+    """CVPR 2025 CommunityForensics ViT-Small (384x384 CLIP-normalized single-logit sigmoid)."""
+
+    is_simulation = False
+    _MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
+    _STD = np.array([0.26862954, 0.26130258, 0.27577711], dtype=np.float32)
+
+    def __init__(self, onnx_path: str):
+        self.session = _create_ort_session(onnx_path)
+        self.input_name = self.session.get_inputs()[0].name
+
+    @property
+    def input_shape(self):
+        return (None, 384, 384, 3)
+
+    def _preprocess_pil(self, pil_img: Image.Image) -> np.ndarray:
+        w, h = pil_img.size
+        scale = 440.0 / max(1, min(w, h))
+        nw, nh = max(384, int(round(w * scale))), max(384, int(round(h * scale)))
+        resized = pil_img.resize((nw, nh), Image.BICUBIC)
+        left, top = (nw - 384) // 2, (nh - 384) // 2
+        cropped = resized.crop((left, top, left + 384, top + 384))
+        arr = ((np.array(cropped, dtype=np.float32) / 255.0) - self._MEAN) / self._STD
+        return np.transpose(np.expand_dims(arr, axis=0), (0, 3, 1, 2)).astype(np.float32)
+
+    def _score_pil(self, pil_img: Image.Image) -> float:
+        nchw = self._preprocess_pil(pil_img)
+        raw = self.session.run(None, {self.input_name: nchw})[0]
+        val = np.squeeze(raw)
+        if val.size == 1:
+            logit = float(np.clip(float(val), -40.0, 40.0))
+            return float(1.0 / (1.0 + np.exp(-logit)))
+        exp = np.exp(val - np.max(val))
+        probs = exp / np.sum(exp)
+        return float(probs[1] if probs.size > 1 else probs[0])
+
+    def predict_pil(self, full_pil: Image.Image, crop_pil: Optional[Image.Image] = None) -> np.ndarray:
+        target = crop_pil if crop_pil is not None else full_pil
+        fake_prob = self._score_pil(target)
+        # If full frame shows very high forgery signal (e.g., composited backdrop), surface it
+        if crop_pil is not None and fake_prob < 0.45:
+            full_prob = self._score_pil(full_pil)
+            if full_prob > 0.85:
+                fake_prob = max(fake_prob, float(full_prob * 0.9))
+        real_prob = 1.0 - fake_prob
+        return np.array([[real_prob, fake_prob]], dtype=np.float32)
+
+    def predict(self, x, verbose=0):
+        arr = np.asarray(x, dtype=np.float32)
+        if arr.ndim == 3:
+            arr = np.expand_dims(arr, axis=0)
+        # Handle [-1, 1] array inputs from legacy callers/tests cleanly
+        imgs_01 = np.clip((arr + 1.0) * 0.5, 0.0, 1.0) if arr.min() < -0.05 else np.clip(arr, 0.0, 1.0)
+        out = []
+        for item in imgs_01:
+            pil_img = Image.fromarray((item * 255.0).astype(np.uint8))
+            out.append(self.predict_pil(pil_img)[0])
+        return np.array(out, dtype=np.float32)
+
+
+class GenerativeAISceneModel:
+    """3-class ViT guard (0=Artificial, 1=Deepfake, 2=Real) for non-face CGI / AI art."""
 
     is_simulation = False
 
-    def __init__(self, onnx_path: str, index0_is_fake: bool = True):
-        import onnxruntime as ort
+    def __init__(self, onnx_path: str):
+        self.session = _create_ort_session(onnx_path)
+        self.input_name = self.session.get_inputs()[0].name
 
-        self.session = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+    @property
+    def input_shape(self):
+        return (None, 224, 224, 3)
+
+    def predict_pil(self, full_pil: Image.Image, crop_pil: Optional[Image.Image] = None) -> np.ndarray:
+        arr = (np.array(full_pil.resize((224, 224), Image.BICUBIC), dtype=np.float32) / 127.5) - 1.0
+        nchw = np.transpose(np.expand_dims(arr, axis=0), (0, 3, 1, 2)).astype(np.float32)
+        logits = self.session.run(None, {self.input_name: nchw})[0][0]
+        exp = np.exp(logits - np.max(logits))
+        probs = exp / np.sum(exp)
+        ai_p, df_p, real_p = float(probs[0]), float(probs[1]), float(probs[2])
+        # Surface clear synthetic CGI/diffusion art without overriding clean real portraits
+        if ai_p > 0.36 and ai_p > real_p:
+            fake_prob = min(0.95, ai_p + (1.0 - real_p) * 0.45)
+        else:
+            fake_prob = float(max(0.0, min(1.0, (ai_p + df_p) * 0.35)))
+        return np.array([[1.0 - fake_prob, fake_prob]], dtype=np.float32)
+
+    def predict(self, x, verbose=0):
+        arr = np.asarray(x, dtype=np.float32)
+        if arr.ndim == 3:
+            arr = np.expand_dims(arr, axis=0)
+        nchw = np.transpose(arr, (0, 3, 1, 2)).astype(np.float32)
+        logits = self.session.run(None, {self.input_name: nchw})[0]
+        out = []
+        for lg in logits:
+            exp = np.exp(lg - np.max(lg))
+            probs = exp / np.sum(exp)
+            fake_p = float(probs[0] + probs[1])
+            out.append([float(probs[2]), fake_p])
+        return np.array(out, dtype=np.float32)
+
+
+class OnnxViTImageModel:
+    """Generic ONNX Runtime wrapper for explicit custom .onnx models (default 0=Real, 1=Fake)."""
+
+    is_simulation = False
+
+    def __init__(self, onnx_path: str, index0_is_fake: bool = False):
+        self.session = _create_ort_session(onnx_path)
         self.input_name = self.session.get_inputs()[0].name
         self.index0_is_fake = index0_is_fake
 
@@ -86,12 +200,10 @@ class OnnxViTImageModel:
         arr = np.asarray(x, dtype=np.float32)
         if arr.ndim == 3:
             arr = np.expand_dims(arr, axis=0)
-        # preprocess_image returns NHWC (N, 224, 224, 3) normalized to [-1, 1]; ViT ONNX expects NCHW.
         nchw = np.transpose(arr, (0, 3, 1, 2)).astype(np.float32)
         logits = self.session.run(None, {self.input_name: nchw})[0]
         exp = np.exp(logits - np.max(logits, axis=-1, keepdims=True))
         probs = exp / np.sum(exp, axis=-1, keepdims=True)
-        # Backend convention: column 0 = real, column 1 = fake.
         if self.index0_is_fake:
             return probs[:, [1, 0]].astype(np.float32)
         return probs[:, [0, 1]].astype(np.float32)
@@ -146,11 +258,12 @@ def _load_keras_model(resolved_path: str):
     return model
 
 
-def _load_image_model():
+def _load_image_models():
+    imgs = {}
     img_path = os.getenv("IMAGE_MODEL_PATH", "models/deepfake_detection_inception.h5")
     custom_url = os.getenv("IMAGE_MODEL_URL", "").strip()
 
-    # 1. Check custom Keras .h5 (or explicit .onnx) path / URL first
+    # 1. Check explicit custom Keras .h5 (or explicit .onnx) path / URL first
     candidate_paths = [
         _resolve_model_path(img_path),
         _resolve_model_path("models/deepfake_detection_model.h5"),
@@ -162,36 +275,54 @@ def _load_image_model():
         if os.path.exists(p):
             try:
                 if p.lower().endswith(".onnx"):
-                    idx0_fake = os.getenv("ONNX_INDEX0_IS_FAKE", "true").lower() in ("1", "true", "yes")
-                    return "vit_deepfake_onnx", OnnxViTImageModel(p, index0_is_fake=idx0_fake)
-                return "deepfake_inception", _load_keras_model(p)
+                    idx0_fake = os.getenv("ONNX_INDEX0_IS_FAKE", "false").lower() in ("1", "true", "yes")
+                    imgs["custom_deepfake_onnx"] = OnnxViTImageModel(p, index0_is_fake=idx0_fake)
+                    return imgs
+                imgs["deepfake_inception"] = _load_keras_model(p)
+                return imgs
             except Exception as e:
                 logger.error("Error loading image model %s: %s", p, e)
 
-    # 2. Load verified pretrained ViT Deepfake ONNX model (cached in DATA_DIR/models so it persists on volume)
+    # 2. Load CVPR 2025 CommunityForensics ViT + AI-vs-Deepfake-vs-Real ONNX guard
     if USE_PRETRAINED_IMAGE_ONNX:
         onnx_cache_dir = os.path.join(DATA_DIR, "models")
-        onnx_path = os.path.join(onnx_cache_dir, "vit_deepfake_v2_int8.onnx")
-        onnx_url = os.getenv("PRETRAINED_IMAGE_ONNX_URL", DEFAULT_IMAGE_ONNX_URL).strip()
-        if _download_file(onnx_url, onnx_path, "pretrained ViT deepfake ONNX"):
+        # Remove legacy broken int8 cache to keep persistent volume compact
+        stale_v2 = os.path.join(onnx_cache_dir, "vit_deepfake_v2_int8.onnx")
+        if os.path.exists(stale_v2):
             try:
-                return "vit_deepfake_v2_onnx", OnnxViTImageModel(onnx_path, index0_is_fake=True)
+                os.unlink(stale_v2)
+            except Exception:
+                pass
+
+        cf_path = os.path.join(onnx_cache_dir, "community_forensics_vit_384.onnx")
+        cf_url = os.getenv("PRETRAINED_IMAGE_ONNX_URL", DEFAULT_IMAGE_ONNX_URL).strip()
+        if _download_file(cf_url, cf_path, "CommunityForensics ViT ONNX"):
+            try:
+                imgs["community_forensics_vit"] = CommunityForensicsViTModel(cf_path)
             except Exception as e:
-                logger.error("Error initializing ONNX image model %s: %s", onnx_path, e)
+                logger.error("Error initializing CommunityForensics model %s: %s", cf_path, e)
+
+        ai_path = os.path.join(onnx_cache_dir, "ai_vs_df_vs_real_int8.onnx")
+        ai_url = os.getenv("PRETRAINED_AI_SCENE_ONNX_URL", DEFAULT_AI_SCENE_ONNX_URL).strip()
+        if _download_file(ai_url, ai_path, "GenerativeAI Scene ONNX"):
+            try:
+                imgs["generative_ai_guard"] = GenerativeAISceneModel(ai_path)
+            except Exception as e:
+                logger.error("Error initializing GenerativeAI guard %s: %s", ai_path, e)
+
+        if imgs:
+            return imgs
 
     # 3. Optional simulation fallback
     if ALLOW_SIMULATION_MODE:
         logger.warning("No real image model loaded; using Simulation DummyModel.")
-        return "deepfake_simulation", DummyModel(expected_shape=(None, 224, 224, 3))
+        imgs["deepfake_simulation"] = DummyModel(expected_shape=(None, 224, 224, 3))
 
-    return None, None
+    return imgs
 
 
 def _load_all_models():
-    imgs = {}
-    img_key, img_model = _load_image_model()
-    if img_model is not None:
-        imgs[img_key] = img_model
+    imgs = _load_image_models()
 
     audio_path_1 = os.getenv("AUDIO_MODEL_PATH", "models/audio_classifier.h5")
     audio_path_2 = os.getenv("AUDIO_MODEL_2_PATH", "models/audio_classifier_2.h5")

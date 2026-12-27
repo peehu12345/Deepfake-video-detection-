@@ -336,7 +336,7 @@ function ImageUploadPage() {
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 pt-2 border-t border-slate-200">
-                  Evaluated with Vision Transformer (`vit_deepfake_v2_onnx`) forensic classifier.
+                  Evaluated with CVPR CommunityForensics ViT + YuNet face-crop forensic classifier.
                 </p>
               </div>
             </div>

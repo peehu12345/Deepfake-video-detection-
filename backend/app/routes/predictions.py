@@ -16,16 +16,43 @@ from PIL import Image
 from ..auth import verify_token
 from ..database import create_scan_record, delete_scan_by_id, delete_user_scans, get_user_scans
 from ..models import audio_models, image_models, is_simulation_models
-from ..preprocess import preprocess_image, preprocess_video
+from ..preprocess import crop_primary_face, preprocess_image, preprocess_video
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
-IMAGE_FAKE_THRESHOLD = float(os.getenv("IMAGE_FAKE_THRESHOLD", "0.55"))
-VIDEO_FAKE_THRESHOLD = float(os.getenv("VIDEO_FAKE_THRESHOLD", "0.55"))
+IMAGE_FAKE_THRESHOLD = float(os.getenv("IMAGE_FAKE_THRESHOLD", "0.50"))
+VIDEO_FAKE_THRESHOLD = float(os.getenv("VIDEO_FAKE_THRESHOLD", "0.50"))
 AUDIO_FAKE_THRESHOLD = float(os.getenv("AUDIO_FAKE_THRESHOLD", "0.25"))
-COMBINED_FAKE_THRESHOLD = float(os.getenv("COMBINED_FAKE_THRESHOLD", "0.55"))
+COMBINED_FAKE_THRESHOLD = float(os.getenv("COMBINED_FAKE_THRESHOLD", "0.50"))
+
+
+def _score_image_bytes(image_bytes: bytes) -> tuple[float, bool]:
+    """Run face-cropped ViT forensic scoring across active image models."""
+    full_pil, crop_pil, face_detected = crop_primary_face(image_bytes)
+    legacy_tensor = None
+    scores: List[float] = []
+
+    for name, model in image_models.items():
+        try:
+            if hasattr(model, "predict_pil"):
+                raw = model.predict_pil(full_pil, crop_pil)
+            else:
+                if legacy_tensor is None:
+                    legacy_tensor = preprocess_image(image_bytes, augment=False)
+                raw = model.predict(legacy_tensor, verbose=0)
+            scores.append(_extract_fake_prob_from_model_output(raw))
+        except Exception as e:
+            logger.exception("Model %s failed on image bytes: %s", name, e)
+
+    if not scores:
+        raise RuntimeError("All image models failed to predict")
+
+    # Ensemble CVPR photorealistic deepfake detector + synthetic CGI art guard
+    if "community_forensics_vit" in image_models and len(scores) > 1:
+        return float(max(scores)), face_detected
+    return float(np.mean(scores)), face_detected
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 
@@ -276,25 +303,12 @@ async def upload_image(
         raise HTTPException(status_code=400, detail="Invalid image file")
 
     try:
-        input_data = preprocess_image(contents, augment=False)
+        avg_fake_prob, face_detected = _score_image_bytes(contents)
     except Exception as e:
-        logger.exception("Image preprocessing failed: %s", e)
-        raise HTTPException(status_code=500, detail="Failed to preprocess image")
-
-    probs_list = []
-    for name, model in image_models.items():
-        try:
-            raw = model.predict(input_data, verbose=0)
-            probs_list.append(_extract_fake_prob_from_model_output(raw))
-        except Exception as e:
-            logger.exception("Model %s failed on image: %s", name, e)
-
-    if not probs_list:
+        logger.exception("Image scoring failed: %s", e)
         raise HTTPException(status_code=500, detail="All image models failed to predict")
 
-    avg_fake_prob = float(np.mean(probs_list))
-    fake_threshold = IMAGE_FAKE_THRESHOLD
-    pred_label = "fake" if avg_fake_prob > fake_threshold else "real"
+    pred_label = "fake" if avg_fake_prob > IMAGE_FAKE_THRESHOLD else "real"
     confidence = avg_fake_prob if pred_label == "fake" else 1.0 - avg_fake_prob
 
     os.makedirs("media/images", exist_ok=True)
@@ -418,28 +432,15 @@ async def upload_video(
                 img_bytes = img_byte_arr.getvalue()
 
                 try:
-                    input_data = preprocess_image(img_bytes, augment=False)
+                    avg_fake_p, _ = _score_image_bytes(img_bytes)
                 except Exception as e:
-                    logger.exception("preprocess_image failed at frame %d: %s", frame_count, e)
+                    logger.exception("Frame scoring failed at frame %d: %s", frame_count, e)
                     frame_count += 1
                     continue
 
-                probs_list = []
-                for name, model in image_models.items():
-                    try:
-                        raw = model.predict(input_data, verbose=0)
-                        probs_list.append(_extract_fake_prob_from_model_output(raw))
-                    except Exception as e:
-                        logger.exception("Model %s failed on frame %d: %s", name, frame_count, e)
-
-                if not probs_list:
-                    frame_count += 1
-                    continue
-
-                avg_fake_p = float(np.mean(probs_list))
                 fake_probs.append(avg_fake_p)
 
-                frame_fake_threshold = 0.5
+                frame_fake_threshold = 0.50
                 pred_label = "fake" if avg_fake_p > frame_fake_threshold else "real"
                 confidence = avg_fake_p if pred_label == "fake" else 1.0 - avg_fake_p
 
@@ -471,8 +472,18 @@ async def upload_video(
             status_code=400, detail="No frames could be extracted from the video"
         )
 
-    avg_fake_prob = float(np.mean(fake_probs)) if fake_probs else 0.0
-    avg_confidence = float(np.mean([r["confidence"] for r in results]))
+    mean_fake = float(np.mean(fake_probs)) if fake_probs else 0.0
+    if fake_probs:
+        top_k = max(1, min(3, len(fake_probs)))
+        top_fake_mean = float(np.mean(sorted(fake_probs, reverse=True)[:top_k]))
+        fake_frame_count = sum(1 for p in fake_probs if p > 0.50)
+        # Preserve partial deepfakes instead of washing them out with intro/background frames
+        if fake_frame_count >= 2 or (top_fake_mean > 0.72 and mean_fake > 0.25):
+            avg_fake_prob = float(max(mean_fake, 0.70 * top_fake_mean + 0.30 * mean_fake))
+        else:
+            avg_fake_prob = mean_fake
+    else:
+        avg_fake_prob = 0.0
 
     audio_fake_prob = None
     audio_results = None
@@ -543,6 +554,9 @@ async def upload_video(
 
     overall_prediction = (
         "fake" if overall_fake_prob > COMBINED_FAKE_THRESHOLD else "real"
+    )
+    avg_confidence = float(
+        overall_fake_prob if overall_prediction == "fake" else 1.0 - overall_fake_prob
     )
     is_sim = is_simulation_models(image_models) or (
         audio_fake_prob is not None and is_simulation_models(audio_models)

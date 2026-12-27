@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser, isAuthenticated, logoutUser } from '../api';
+import BrandLogo from './BrandLogo';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -72,9 +73,7 @@ const Navbar = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-          <div className="h-8 w-8 rounded-lg bg-slate-900 flex items-center justify-center shadow-sm group-hover:bg-blue-600 transition-colors">
-            <ShieldCheck className="h-4.5 w-4.5 text-white" />
-          </div>
+          <BrandLogo size={34} className="shadow-sm transition-transform group-hover:scale-105" />
           <span className="font-display text-lg font-bold tracking-tight text-slate-900">
             DeepFake<span className="text-blue-600">Detector</span>
           </span>
@@ -151,14 +150,14 @@ const Navbar = () => {
           ) : (
             <>
               <Button asChild variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-[13px] font-medium">
-                <Link to="/login">Sign in</Link>
+                <Link to="/login">Sign In</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg px-4 text-[13px] shadow-sm"
+                className="bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg px-4 text-xs tracking-wide uppercase shadow-sm"
               >
-                <Link to="/register">Start scanning</Link>
+                <Link to="/register">START SCANNING</Link>
               </Button>
             </>
           )}
@@ -236,16 +235,16 @@ const Navbar = () => {
                       navigate('/login');
                     }}
                   >
-                    Sign in
+                    SIGN IN
                   </Button>
                   <Button
-                    className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium"
+                    className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold"
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       navigate('/register');
                     }}
                   >
-                    Start scanning
+                    START SCANNING
                   </Button>
                 </>
               )}

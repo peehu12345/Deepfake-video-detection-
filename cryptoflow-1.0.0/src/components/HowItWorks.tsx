@@ -11,11 +11,11 @@ const HowItWorks = () => {
     <section id="how-it-works" className="py-12 sm:py-16 lg:py-20 bg-white border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-3">
-            Pipeline workflow
+          <span className="inline-block text-[11px] font-mono uppercase tracking-wider font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-md mb-3">
+            PIPELINE WORKFLOW
           </span>
           <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-[-0.025em] mb-3 text-slate-900">
-            How media verification works
+            How <span className="text-gradient">MEDIA VERIFICATION</span> Works
           </h2>
           <p className="text-sm sm:text-base text-slate-600">
             Three clean steps from file upload to a downloadable frame-level forensic verdict.
@@ -47,10 +47,10 @@ const HowItWorks = () => {
         <div className="mt-8 sm:mt-10 text-center">
           <Button
             size="lg"
-            className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-medium px-7 rounded-xl shadow-sm"
+            className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold px-7 rounded-xl shadow-sm uppercase tracking-wide text-xs sm:text-sm"
             onClick={() => navigate(authed ? '/upload' : '/register')}
           >
-            {authed ? 'Open Forensic Lab' : 'Create free account'}
+            {authed ? 'OPEN FORENSIC LAB' : 'CREATE FREE ACCOUNT'}
           </Button>
         </div>
       </div>

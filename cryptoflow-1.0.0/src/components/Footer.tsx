@@ -1,5 +1,6 @@
-import { ShieldCheck, Video, Image as ImageIcon, Mic, LayoutDashboard } from 'lucide-react';
+import { Video, Image as ImageIcon, Mic, LayoutDashboard } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import BrandLogo from './BrandLogo';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -10,9 +11,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 sm:pb-10">
           <div className="sm:col-span-2">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-              <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center">
-                <ShieldCheck className="h-4 w-4 text-white" />
-              </div>
+              <BrandLogo size={32} />
               <span className="font-display text-lg font-bold tracking-tight text-white">
                 DeepFake<span className="text-blue-400">Detector</span>
               </span>

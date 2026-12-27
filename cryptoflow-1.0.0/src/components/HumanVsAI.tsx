@@ -23,14 +23,14 @@ const HumanVsAI = () => {
     <section id="human-vs-ai" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-3">
-            Detection methodology
+          <span className="inline-block text-[11px] font-mono uppercase tracking-wider font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-md mb-3">
+            DETECTION METHODOLOGY
           </span>
           <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-slate-900 mb-3">
-            Human authenticity vs AI manipulation
+            <span className="text-emerald-600">HUMAN AUTHENTICITY</span> vs <span className="text-rose-600">AI MANIPULATION</span>
           </h2>
           <p className="text-sm sm:text-base text-slate-600">
-            Our multi-patch Vision Transformer evaluates pixel-level biological consistency against synthetic generative artifacts.
+            Our multi-patch Vision Transformer evaluates cropped facial biology against synthetic generative artifacts.
           </p>
         </div>
 
@@ -43,8 +43,8 @@ const HumanVsAI = () => {
                   <UserCheck className="h-5 w-5 text-emerald-700" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-medium text-emerald-700 block">Authentic signal</span>
-                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">Genuine human media</h3>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-700 font-semibold block">AUTHENTIC ORIGIN</span>
+                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">Genuine Human Media</h3>
                 </div>
               </div>
               <span className="shrink-0 px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -76,11 +76,11 @@ const HumanVsAI = () => {
                   <Bot className="h-5 w-5 text-rose-700" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-medium text-rose-700 block">Synthetic signature</span>
-                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">AI-manipulated deepfake</h3>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-rose-700 font-semibold block">SYNTHETIC ORIGIN</span>
+                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">AI-Manipulated Deepfake</h3>
                 </div>
               </div>
-              <span className="shrink-0 px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-rose-50 text-rose-700 border border-rose-200">
+              <span className="shrink-0 px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                 FAKE
               </span>
             </div>
@@ -106,9 +106,9 @@ const HumanVsAI = () => {
           <Button
             size="lg"
             onClick={() => navigate(authed ? '/imageupload' : '/login')}
-            className="w-full sm:w-auto bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 rounded-xl px-6 h-11 font-medium shadow-sm"
+            className="w-full sm:w-auto bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 rounded-xl px-6 h-11 font-semibold uppercase tracking-wide text-xs sm:text-sm shadow-sm"
           >
-            Try Human vs AI detection
+            TEST HUMAN VS AI DETECTION
           </Button>
         </div>
       </div>

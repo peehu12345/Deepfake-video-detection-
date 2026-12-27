@@ -15,28 +15,28 @@ const FAQ = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-5 text-center lg:text-left">
-            <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-3">
-              Documentation &amp; FAQ
+            <span className="inline-block text-[11px] font-mono uppercase tracking-wider font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-md mb-3">
+              DOCUMENTATION &amp; FAQ
             </span>
             <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-[-0.025em] mb-4 text-slate-900">
-              Frequently asked questions
+              Frequently Asked <span className="text-gradient">QUESTIONS</span>
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mb-6">
               Technical answers about Vision Transformer models, supported formats, privacy, and audit exports.
             </p>
             <div className="hidden lg:block bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3">
-              <div className="flex items-center gap-2 text-slate-900 text-xs font-medium">
-                <ShieldCheck className="h-4 w-4 text-blue-600 shrink-0" />
-                Live ONNX inference available
+              <div className="flex items-center gap-2 text-blue-700 text-xs font-mono uppercase tracking-wider font-semibold">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                LIVE ONNX INFERENCE READY
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Sign in to run Video and Image forensic scans directly inside the interactive studio.
               </p>
               <Link
                 to="/login"
-                className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                className="inline-flex items-center text-xs font-mono uppercase tracking-wider font-semibold text-blue-600 hover:text-blue-700 transition-colors"
               >
-                Open Forensic Workspace →
+                OPEN FORENSIC WORKSPACE →
               </Link>
             </div>
           </div>

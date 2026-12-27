@@ -36,24 +36,24 @@ const AboutUs = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
-              About the platform
+            <span className="inline-block text-[11px] font-mono uppercase tracking-wider font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-md">
+              ABOUT DEEPFAKE DETECTOR
             </span>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-slate-900 leading-tight">
-              Built for teams verifying real vs synthetic media
+              Built for Teams Verifying <span className="text-gradient">REAL vs SYNTHETIC</span> Media
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              DeepFakeDetector combines Vision Transformer image classification, FFmpeg frame sampling, and isolated user scan history into a fast web tool ready for client workflows.
+              DeepFakeDetector combines Vision Transformer image classification, YuNet face detection, FFmpeg frame sampling, and isolated user scan history into a fast platform ready for client teams.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                 <Lock className="h-4.5 w-4.5 text-slate-700 mb-2" />
-                <p className="font-semibold text-slate-900 text-sm">Isolated workspaces</p>
+                <p className="font-semibold text-slate-900 text-sm">Isolated Workspaces</p>
                 <p className="text-xs text-slate-600 mt-1">JWT auth + per-user SQLite scan logs.</p>
               </div>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                 <FileCheck2 className="h-4.5 w-4.5 text-emerald-600 mb-2" />
-                <p className="font-semibold text-slate-900 text-sm">Exportable reports</p>
+                <p className="font-semibold text-slate-900 text-sm">Exportable Reports</p>
                 <p className="text-xs text-slate-600 mt-1">Download chart &amp; frame PDF audits.</p>
               </div>
             </div>
