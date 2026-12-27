@@ -66,24 +66,24 @@ const Navbar = () => {
     <nav
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         isScrolled || !isHome
-          ? 'bg-[#070A13]/90 backdrop-blur-xl border-b border-white/10 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.45)]'
-          : 'bg-[#070A13]/50 backdrop-blur-md border-b border-white/5 py-4'
+          ? 'bg-white/95 backdrop-blur-xl border-b border-slate-200/90 py-3 shadow-[0_8px_30px_rgba(15,23,42,0.06)]'
+          : 'bg-white/85 backdrop-blur-md border-b border-slate-200/70 py-3.5'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20">
-            <div className="h-full w-full rounded-[10px] bg-[#070A13] flex items-center justify-center">
-              <ShieldCheck className="h-5 w-5 text-cyan-300" />
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 p-0.5 shadow-md shadow-blue-600/20">
+            <div className="h-full w-full rounded-[10px] bg-white flex items-center justify-center">
+              <ShieldCheck className="h-5 w-5 text-blue-600" />
             </div>
           </div>
-          <span className="font-display text-xl font-bold tracking-tight text-white">
+          <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">
             DeepFake<span className="text-gradient">Detector</span>
           </span>
         </Link>
 
         {/* Desktop navigation */}
-        <div className="hidden lg:flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-md">
+        <div className="hidden lg:flex items-center gap-1 bg-slate-100/80 border border-slate-200/80 rounded-full px-2 py-1.5">
           {appLinks.map(({ to, label, icon: Icon }) => {
             const active = isActive(to);
             return (
@@ -92,38 +92,38 @@ const Navbar = () => {
                 to={to}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-gradient-to-r from-cyan-500/25 to-indigo-500/25 text-cyan-200 border border-cyan-400/35 shadow-sm'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                    ? 'bg-white text-blue-700 border border-blue-200 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                 }`}
               >
-                <Icon size={14} className={active ? 'text-cyan-300' : 'text-slate-400'} />
+                <Icon size={14} className={active ? 'text-blue-600' : 'text-slate-500'} />
                 {label}
               </Link>
             );
           })}
-          <span className="h-4 w-px bg-white/10 mx-1" />
+          <span className="h-4 w-px bg-slate-300 mx-1" />
           <button
             type="button"
             onClick={() => scrollToSection('about')}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-white/70 transition-all whitespace-nowrap"
           >
-            <Info size={14} className="text-indigo-300" />
+            <Info size={14} className="text-indigo-600" />
             About
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('human-vs-ai')}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-white/70 transition-all whitespace-nowrap"
           >
-            <Sparkles size={14} className="text-cyan-300" />
+            <Sparkles size={14} className="text-blue-600" />
             Human vs AI
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('pricing')}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition-all whitespace-nowrap"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-white/70 transition-all whitespace-nowrap"
           >
-            <CreditCard size={14} className="text-emerald-300" />
+            <CreditCard size={14} className="text-emerald-600" />
             Plans &amp; Pay
           </button>
         </div>
@@ -132,11 +132,11 @@ const Navbar = () => {
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
           {isLoggedIn ? (
             <>
-              <div className="flex items-center gap-2 bg-white/[0.05] border border-white/10 rounded-full pl-1.5 pr-3 py-1">
-                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 text-[11px] font-bold text-slate-950 flex items-center justify-center">
+              <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-full pl-1.5 pr-3 py-1">
+                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-[11px] font-bold text-white flex items-center justify-center">
                   {userInitial}
                 </span>
-                <span className="text-xs font-medium text-slate-200 max-w-[110px] truncate">
+                <span className="text-xs font-medium text-slate-700 max-w-[110px] truncate">
                   {user?.name || user?.email}
                 </span>
               </div>
@@ -144,7 +144,7 @@ const Navbar = () => {
                 onClick={handleLogout}
                 variant="ghost"
                 size="sm"
-                className="text-slate-300 hover:text-rose-300 hover:bg-rose-500/10 border border-white/10 rounded-full px-3.5"
+                className="text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-full px-3.5"
               >
                 <LogOut size={14} className="mr-1.5" />
                 Logout
@@ -152,13 +152,13 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm" className="text-slate-300 hover:text-white">
+              <Button asChild variant="ghost" size="sm" className="text-slate-700 hover:text-slate-900 hover:bg-slate-100">
                 <Link to="/login">Sign In</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold rounded-full px-5 shadow-lg shadow-cyan-500/20"
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-full px-5 shadow-md shadow-blue-600/20"
               >
                 <Link to="/register">Get Started</Link>
               </Button>
@@ -167,7 +167,7 @@ const Navbar = () => {
         </div>
 
         <button
-          className="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10 transition-colors"
+          className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
         >
@@ -176,8 +176,8 @@ const Navbar = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#0A0E1B]/95 backdrop-blur-xl border-b border-white/10 absolute top-full left-0 w-full py-4 shadow-2xl">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-2">
+        <div className="lg:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 absolute top-full left-0 w-full py-4 shadow-xl">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-1.5">
             {appLinks.map(({ to, label, icon: Icon }) => {
               const active = isActive(to);
               return (
@@ -187,8 +187,8 @@ const Navbar = () => {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium ${
                     active
-                      ? 'bg-cyan-500/15 text-cyan-200 border border-cyan-400/25'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   <Icon size={17} />
@@ -199,30 +199,30 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => scrollToSection('about')}
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white text-left"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 text-left"
             >
               <Info size={17} /> About Us
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('human-vs-ai')}
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white text-left"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 text-left"
             >
               <Sparkles size={17} /> Human vs AI
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('pricing')}
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white text-left"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 text-left"
             >
-              <CreditCard size={17} /> Plans & Payment
+              <CreditCard size={17} /> Plans &amp; Payment
             </button>
 
-            <div className="pt-3 mt-2 border-t border-white/10 flex flex-col gap-2">
+            <div className="pt-3 mt-2 border-t border-slate-200 flex flex-col gap-2">
               {isLoggedIn ? (
                 <Button
                   variant="ghost"
-                  className="text-rose-300 hover:bg-rose-500/10 w-full justify-start"
+                  className="text-rose-600 hover:bg-rose-50 w-full justify-start"
                   onClick={handleLogout}
                 >
                   <LogOut size={16} className="mr-2" />
@@ -232,7 +232,7 @@ const Navbar = () => {
                 <>
                   <Button
                     variant="outline"
-                    className="w-full border-white/15 text-white hover:bg-white/5"
+                    className="w-full border-slate-300 text-slate-800 hover:bg-slate-100"
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       navigate('/login');
@@ -241,7 +241,7 @@ const Navbar = () => {
                     Sign In
                   </Button>
                   <Button
-                    className="w-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-semibold"
+                    className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold"
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       navigate('/register');

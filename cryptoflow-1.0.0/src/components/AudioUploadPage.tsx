@@ -92,20 +92,20 @@ function SegmentCard({ segment, index, audioBuffer, sampleRate }) {
   const segFake = segment.prediction.toLowerCase() === 'fake';
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
-      <div className="relative overflow-hidden rounded-xl mb-3 bg-[#090D18] h-36 flex items-center justify-center border border-white/5">
+    <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+      <div className="relative overflow-hidden rounded-xl mb-3 bg-[#090D18] h-36 flex items-center justify-center border border-slate-200">
         <canvas ref={canvasRef} width={300} height={140} className="w-full h-full" />
         <span
           className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
-            segFake ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'
+            segFake ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
           }`}
         >
           {segment.prediction}
         </span>
       </div>
-      <div className="flex items-center justify-between text-xs text-slate-300">
-        <span className="font-mono text-slate-400">Segment {index + 1}</span>
-        <span className="font-mono font-semibold text-white">{(segment.confidence * 100).toFixed(1)}%</span>
+      <div className="flex items-center justify-between text-xs text-slate-600">
+        <span className="font-mono text-slate-500">Segment {index + 1}</span>
+        <span className="font-mono font-semibold text-slate-900">{(segment.confidence * 100).toFixed(1)}%</span>
       </div>
     </div>
   );
@@ -231,19 +231,19 @@ function AudioUploadPage() {
       subtitle="Inspect voice clips segment-by-segment for synthetic speech and voice cloning artifacts."
     >
       {modelNotice && (
-        <div className="mb-6 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-5 text-cyan-100 text-sm space-y-3">
+        <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-slate-800 text-sm space-y-3">
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-cyan-300 shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-white mb-1">Audio Model Setup Pending</p>
-              <p className="text-slate-300">{modelNotice}</p>
+              <p className="font-semibold text-slate-900 mb-1">Audio Model Setup Pending</p>
+              <p className="text-slate-600">{modelNotice}</p>
             </div>
           </div>
           <div className="flex gap-2 pl-8">
-            <Button size="sm" variant="secondary" onClick={() => navigate('/upload')}>
+            <Button size="sm" variant="outline" className="border-slate-300 bg-white text-slate-800 hover:bg-slate-50" onClick={() => navigate('/upload')}>
               Try Video Scan
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => navigate('/imageupload')}>
+            <Button size="sm" variant="outline" className="border-slate-300 bg-white text-slate-800 hover:bg-slate-50" onClick={() => navigate('/imageupload')}>
               Try Image Scan
             </Button>
           </div>
@@ -251,15 +251,15 @@ function AudioUploadPage() {
       )}
 
       {errorMessage && (
-        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700 text-sm flex items-center gap-2.5">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {!results && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-8 w-full">
             <input
               ref={fileInputRef}
               type="file"
@@ -278,39 +278,39 @@ function AudioUploadPage() {
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
-                className={`cursor-pointer rounded-2xl border-2 border-dashed p-12 text-center transition-all ${
+                className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 sm:p-12 text-center transition-all ${
                   isDragging
-                    ? 'border-cyan-400 bg-cyan-500/10'
-                    : 'border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]'
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/40'
                 }`}
               >
-                <div className="mx-auto h-16 w-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
-                  <UploadCloud className="h-8 w-8 text-cyan-300" />
+                <div className="mx-auto h-16 w-16 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4">
+                  <UploadCloud className="h-8 w-8 text-blue-600" />
                 </div>
-                <p className="text-lg font-semibold text-white mb-1.5">
+                <p className="text-base sm:text-lg font-semibold text-slate-900 mb-1.5">
                   Drop your audio file here, or click to browse
                 </p>
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-500">
                   Supports WAV, MP3, OGG, FLAC, M4A up to 100 MB
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Mic className="h-4 w-4 text-cyan-300 shrink-0" />
-                    <span className="text-sm font-medium text-slate-200 truncate">{audioFile?.name}</span>
+                    <Mic className="h-4 w-4 text-blue-600 shrink-0" />
+                    <span className="text-sm font-medium text-slate-800 truncate">{audioFile?.name}</span>
                   </div>
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="text-slate-400 hover:text-rose-300 p-1"
+                    className="text-slate-400 hover:text-rose-600 p-1"
                     aria-label="Remove audio"
                   >
                     <X size={16} />
                   </button>
                 </div>
-                <div className="bg-white/[0.03] rounded-2xl p-5 border border-white/10">
+                <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200">
                   <audio src={audioPreview} controls className="w-full" />
                 </div>
               </div>
@@ -319,54 +319,54 @@ function AudioUploadPage() {
             <Button
               type="submit"
               disabled={isLoading || !audioFile}
-              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-base shadow-md shadow-blue-600/20 disabled:opacity-40"
             >
               {isLoading ? 'Analyzing Audio...' : 'Analyze Audio'}
             </Button>
           </form>
 
-          <aside className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <aside className="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-indigo-500/10 border border-indigo-400/25 flex items-center justify-center">
-                  <AudioWaveform className="h-4 w-4 text-indigo-300" />
+                <div className="h-9 w-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center">
+                  <AudioWaveform className="h-4 w-4 text-indigo-600" />
                 </div>
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-wider text-indigo-300">Acoustic Analysis</p>
-                  <p className="text-sm font-semibold text-white">1-Second Segment Windowing</p>
+                  <p className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold">Acoustic Analysis</p>
+                  <p className="text-sm font-semibold text-slate-900">1-Second Segment Windowing</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 px-2.5 py-1 text-[11px] font-mono text-amber-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-mono text-amber-800 shrink-0">
                 Requires .h5 Weights
               </span>
             </div>
 
             <div className="space-y-3">
-              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.05] p-4">
-                <div className="flex items-center gap-2 text-emerald-300 text-xs font-mono uppercase tracking-wider mb-2">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                <div className="flex items-center gap-2 text-emerald-700 text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                   <UserCheck className="h-4 w-4" />
                   Genuine Human Speech
                 </div>
-                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
-                  <li>• Natural breath intervals, micro-pitch jitter & vocal timbre</li>
+                <ul className="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                  <li>• Natural breath intervals, micro-pitch jitter &amp; vocal timbre</li>
                   <li>• Continuous ambient room noise floor across utterances</li>
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.05] p-4">
-                <div className="flex items-center gap-2 text-rose-300 text-xs font-mono uppercase tracking-wider mb-2">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
+                <div className="flex items-center gap-2 text-rose-700 text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                   <Bot className="h-4 w-4" />
                   AI Voice Cloning Markers
                 </div>
-                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
-                  <li>• Neural vocoder phase glitches & metallic high-frequency cuts</li>
+                <ul className="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                  <li>• Neural vocoder phase glitches &amp; metallic high-frequency cuts</li>
                   <li>• Unnatural syllable cadence and sudden room-tone dropouts</li>
                 </ul>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3.5 text-xs text-slate-400 leading-relaxed">
-              Note: Video & Image ViT models are active on the cloud server; audio inference activates once <code className="text-cyan-300 font-mono">audio_classifier.h5</code> weights are uploaded.
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed">
+              Note: Video &amp; Image ViT models are active on the cloud server; audio inference activates once <code className="text-blue-700 font-mono">audio_classifier.h5</code> weights are uploaded.
             </div>
           </aside>
         </div>
@@ -375,33 +375,33 @@ function AudioUploadPage() {
       {results && (
         <div className="space-y-6">
           {results.is_simulation && (
-            <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-amber-200 text-sm text-center">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm text-center">
               Demo Simulation Mode: Trained `.h5` audio models are not loaded on the server yet.
             </div>
           )}
 
-          <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="glass-panel rounded-3xl p-5 sm:p-8 space-y-6 bg-white">
             <div
-              className={`rounded-2xl p-6 border flex flex-col sm:flex-row items-center justify-between gap-4 ${
+              className={`rounded-2xl p-5 sm:p-6 border flex flex-col sm:flex-row items-center justify-between gap-4 ${
                 isFake
-                  ? 'bg-gradient-to-r from-rose-500/15 to-transparent border-rose-500/35'
-                  : 'bg-gradient-to-r from-emerald-500/15 to-transparent border-emerald-500/35'
+                  ? 'bg-gradient-to-r from-rose-50 to-white border-rose-200'
+                  : 'bg-gradient-to-r from-emerald-50 to-white border-emerald-200'
               }`}
             >
               <div className="flex items-center gap-4">
-                <div className={`h-14 w-14 rounded-2xl flex items-center justify-center ${isFake ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
+                <div className={`h-14 w-14 rounded-2xl flex items-center justify-center ${isFake ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
                   {isFake ? <ShieldAlert className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
                 </div>
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-widest text-slate-400">Audio Verdict</p>
-                  <h2 className={`font-display text-2xl font-bold ${isFake ? 'text-rose-300' : 'text-emerald-300'}`}>
+                  <p className="text-xs font-mono uppercase tracking-widest text-slate-500">Audio Verdict</p>
+                  <h2 className={`font-display text-2xl font-bold ${isFake ? 'text-rose-700' : 'text-emerald-700'}`}>
                     {isFake ? 'SYNTHETIC AUDIO DETECTED' : 'AUTHENTIC VOICE'}
                   </h2>
                 </div>
               </div>
               <div className="text-center sm:text-right">
-                <p className="text-xs font-mono uppercase text-slate-400">Avg Confidence</p>
-                <p className="font-mono text-3xl font-bold text-white">
+                <p className="text-xs font-mono uppercase text-slate-500">Avg Confidence</p>
+                <p className="font-mono text-3xl font-bold text-slate-900">
                   {(results.average_confidence * 100).toFixed(2)}%
                 </p>
               </div>
@@ -424,7 +424,7 @@ function AudioUploadPage() {
             <Button
               type="button"
               onClick={resetForm}
-              className="w-full h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-semibold"
+              className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md shadow-blue-600/20"
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Analyze Another Audio

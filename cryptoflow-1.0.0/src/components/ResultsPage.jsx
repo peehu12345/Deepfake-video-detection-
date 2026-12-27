@@ -36,7 +36,7 @@ function ResultsPage() {
       subtitle="Visual summary of your previously analyzed videos, images, and audio clips."
     >
       {error && (
-        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm text-center">
+        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700 text-sm text-center">
           {error}
         </div>
       )}
@@ -48,26 +48,26 @@ function ResultsPage() {
               const preview = getPreviewUrl(scan);
               const isFake = scan.overall_prediction.toLowerCase() === 'fake';
               return (
-                <div key={scan.id} className="bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+                <div key={scan.id} className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
                   {preview ? (
-                    <div className="relative overflow-hidden rounded-xl mb-4 bg-black/40">
+                    <div className="relative overflow-hidden rounded-xl mb-4 bg-slate-900">
                       <img src={preview} alt={scan.filename} className="w-full h-40 object-cover" />
                       <span
                         className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
-                          isFake ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'
+                          isFake ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
                         }`}
                       >
                         {scan.overall_prediction}
                       </span>
                     </div>
                   ) : (
-                    <div className="relative overflow-hidden rounded-xl mb-4 bg-white/[0.04] border border-white/10 h-40 flex items-center justify-center">
-                      <span className="text-slate-400 text-xs font-mono uppercase">{scan.media_type} Scan</span>
+                    <div className="relative overflow-hidden rounded-xl mb-4 bg-slate-100 border border-slate-200 h-40 flex items-center justify-center">
+                      <span className="text-slate-500 text-xs font-mono uppercase">{scan.media_type} Scan</span>
                     </div>
                   )}
-                  <p className="text-sm font-semibold text-white truncate">{scan.filename}</p>
-                  <p className="text-xs text-slate-400 mb-2">{new Date(scan.created_at).toLocaleString()}</p>
-                  <p className="text-sm font-mono font-semibold text-cyan-300">
+                  <p className="text-sm font-semibold text-slate-900 truncate">{scan.filename}</p>
+                  <p className="text-xs text-slate-500 mb-2">{new Date(scan.created_at).toLocaleString()}</p>
+                  <p className="text-sm font-mono font-semibold text-blue-600">
                     Confidence: {(scan.average_confidence * 100).toFixed(2)}%
                   </p>
                 </div>
@@ -76,10 +76,10 @@ function ResultsPage() {
           </div>
         ) : (
           <div className="text-center py-12">
-            <p className="text-slate-400 mb-4">No scan history yet.</p>
+            <p className="text-slate-600 mb-4">No scan history yet.</p>
             <Link
               to="/upload"
-              className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 rounded-xl font-semibold"
+              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold shadow-sm"
             >
               Start New Scan
             </Link>

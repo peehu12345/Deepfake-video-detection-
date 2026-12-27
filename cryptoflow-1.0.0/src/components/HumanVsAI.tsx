@@ -20,49 +20,49 @@ const HumanVsAI = () => {
   ];
 
   return (
-    <section id="human-vs-ai" className="py-12 sm:py-16 lg:py-24 bg-[#080C17] border-t border-white/5">
+    <section id="human-vs-ai" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
-          <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-3">
+          <p className="text-xs font-mono uppercase tracking-widest text-blue-600 font-semibold mb-2.5">
             Human vs AI Intelligence
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
-            How Our AI Distinguishes <span className="text-emerald-300">Human</span> from{' '}
-            <span className="text-rose-300">Synthetic AI</span>
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-3">
+            How Our AI Distinguishes <span className="text-emerald-600">Human</span> from{' '}
+            <span className="text-rose-600">Synthetic AI</span>
           </h2>
-          <p className="text-sm sm:text-base text-slate-400">
+          <p className="text-sm sm:text-base text-slate-600">
             Modern generative AI looks convincing to human eyes. Our multi-patch Vision Transformer evaluates pixel-level biological authenticity versus synthetic artifacts.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
           {/* Human Card */}
-          <div className="glass-panel rounded-3xl p-5 sm:p-7 border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.06] to-transparent flex flex-col">
-            <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-white/10">
+          <div className="glass-panel rounded-3xl p-5 sm:p-7 border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-white flex flex-col">
+            <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center">
-                  <UserCheck className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-300" />
+                <div className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-2xl bg-emerald-100 border border-emerald-200 flex items-center justify-center">
+                  <UserCheck className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-700" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 block">Authentic Origin</span>
-                  <h3 className="font-display text-lg sm:text-2xl font-bold text-white leading-tight">Genuine Human Media</h3>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-700 font-semibold block">Authentic Origin</span>
+                  <h3 className="font-display text-lg sm:text-2xl font-bold text-slate-900 leading-tight">Genuine Human Media</h3>
                 </div>
               </div>
-              <span className="shrink-0 px-2.5 sm:px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="shrink-0 px-2.5 sm:px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                 REAL
               </span>
             </div>
 
             <div className="space-y-4 flex-1">
               {humanSignals.map(({ icon: Icon, title, desc }, i) => (
-                <div key={i} className="flex items-start gap-3 bg-white/[0.03] border border-white/5 rounded-2xl p-4">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                <div key={i} className="flex items-start gap-3 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <h4 className="font-semibold text-white text-sm mb-1 flex items-center gap-2">
-                      <Icon className="h-4 w-4 text-emerald-300 shrink-0" />
+                    <h4 className="font-semibold text-slate-900 text-sm mb-1 flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-emerald-600 shrink-0" />
                       <span>{title}</span>
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{desc}</p>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{desc}</p>
                   </div>
                 </div>
               ))}
@@ -70,32 +70,32 @@ const HumanVsAI = () => {
           </div>
 
           {/* AI Deepfake Card */}
-          <div className="glass-panel rounded-3xl p-5 sm:p-7 border-rose-500/25 bg-gradient-to-br from-rose-500/[0.06] to-transparent flex flex-col">
-            <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-white/10">
+          <div className="glass-panel rounded-3xl p-5 sm:p-7 border-rose-200 bg-gradient-to-br from-rose-50/70 via-white to-white flex flex-col">
+            <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center">
-                  <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-rose-300" />
+                <div className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-2xl bg-rose-100 border border-rose-200 flex items-center justify-center">
+                  <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-rose-700" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-rose-300 block">Synthetic Origin</span>
-                  <h3 className="font-display text-lg sm:text-2xl font-bold text-white leading-tight">AI-Manipulated Deepfake</h3>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-rose-700 font-semibold block">Synthetic Origin</span>
+                  <h3 className="font-display text-lg sm:text-2xl font-bold text-slate-900 leading-tight">AI-Manipulated Deepfake</h3>
                 </div>
               </div>
-              <span className="shrink-0 px-2.5 sm:px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              <span className="shrink-0 px-2.5 sm:px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-100 text-rose-700 border border-rose-200">
                 FAKE
               </span>
             </div>
 
             <div className="space-y-4 flex-1">
               {aiSignals.map(({ icon: Icon, title, desc }, i) => (
-                <div key={i} className="flex items-start gap-3 bg-white/[0.03] border border-white/5 rounded-2xl p-4">
-                  <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
+                <div key={i} className="flex items-start gap-3 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+                  <ShieldAlert className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <h4 className="font-semibold text-white text-sm mb-1 flex items-center gap-2">
-                      <Icon className="h-4 w-4 text-rose-300 shrink-0" />
+                    <h4 className="font-semibold text-slate-900 text-sm mb-1 flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-rose-600 shrink-0" />
                       <span>{title}</span>
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{desc}</p>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{desc}</p>
                   </div>
                 </div>
               ))}
@@ -107,7 +107,7 @@ const HumanVsAI = () => {
           <Button
             size="lg"
             onClick={() => navigate(authed ? '/imageupload' : '/login')}
-            className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/15 text-white rounded-xl px-7 h-11"
+            className="w-full sm:w-auto bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 rounded-xl px-7 h-11 shadow-sm"
           >
             Test Human vs AI Detection Now
           </Button>

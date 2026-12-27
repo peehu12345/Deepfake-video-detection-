@@ -39,21 +39,21 @@ const ScanningAnimation = () => {
   }, []);
 
   return (
-    <div className="glass-panel rounded-3xl p-10 max-w-lg w-full mx-auto text-center relative overflow-hidden">
+    <div className="glass-panel rounded-3xl p-8 sm:p-10 max-w-lg w-full mx-auto text-center relative overflow-hidden">
       <div className="relative w-32 h-32 mx-auto mb-8">
-        <div className="absolute inset-0 rounded-full border-2 border-cyan-500/20" />
-        <div className="absolute inset-0 rounded-full border-t-2 border-l-2 border-cyan-400 animate-spin" style={{ animationDuration: '1.3s' }} />
-        <div className="absolute inset-3 rounded-full border-b-2 border-r-2 border-indigo-500 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }} />
-        <div className="absolute inset-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
-          <Sparkles className="h-8 w-8 text-cyan-300 animate-pulse" />
+        <div className="absolute inset-0 rounded-full border-2 border-blue-200" />
+        <div className="absolute inset-0 rounded-full border-t-2 border-l-2 border-blue-600 animate-spin" style={{ animationDuration: '1.3s' }} />
+        <div className="absolute inset-3 rounded-full border-b-2 border-r-2 border-indigo-600 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }} />
+        <div className="absolute inset-6 rounded-full bg-blue-50 flex items-center justify-center">
+          <Sparkles className="h-8 w-8 text-blue-600 animate-pulse" />
         </div>
       </div>
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-mono uppercase tracking-widest mb-3">
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-semibold uppercase tracking-widest mb-3">
         NEURAL ANALYSIS RUNNING
       </div>
-      <p className="text-slate-200 font-medium text-lg min-h-[28px]">{steps[stepIdx]}</p>
-      <div className="w-full bg-white/10 rounded-full h-1.5 mt-6 overflow-hidden">
-        <div className="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-cyan-400 w-2/3 animate-pulse rounded-full" />
+      <p className="text-slate-800 font-medium text-lg min-h-[28px]">{steps[stepIdx]}</p>
+      <div className="w-full bg-slate-200 rounded-full h-1.5 mt-6 overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 w-2/3 animate-pulse rounded-full" />
       </div>
     </div>
   );
@@ -76,7 +76,7 @@ function UploadPage() {
       const canvas = await html2canvas(reportRef.current, {
         scale: 2,
         useCORS: true,
-        backgroundColor: "#0B1020",
+        backgroundColor: "#FFFFFF",
       });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
@@ -169,8 +169,8 @@ function UploadPage() {
       subtitle="Upload any video clip to extract frames and detect facial manipulation with Vision Transformer AI."
     >
       {errorMessage && (
-        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200 text-sm flex items-center gap-2.5">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700 text-sm flex items-center gap-2.5">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -178,8 +178,8 @@ function UploadPage() {
       {isLoading && <ScanningAnimation />}
 
       {!results && !isLoading && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-8 w-full">
             <input
               ref={fileInputRef}
               type="file"
@@ -198,42 +198,42 @@ function UploadPage() {
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
-                className={`cursor-pointer rounded-2xl border-2 border-dashed p-12 text-center transition-all ${
+                className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 sm:p-12 text-center transition-all ${
                   isDragging
-                    ? 'border-cyan-400 bg-cyan-500/10'
-                    : 'border-white/15 bg-white/[0.02] hover:border-cyan-400/50 hover:bg-white/[0.04]'
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/40'
                 }`}
               >
-                <div className="mx-auto h-16 w-16 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center mb-4">
-                  <UploadCloud className="h-8 w-8 text-cyan-300" />
+                <div className="mx-auto h-16 w-16 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4">
+                  <UploadCloud className="h-8 w-8 text-blue-600" />
                 </div>
-                <p className="text-lg font-semibold text-white mb-1.5">
+                <p className="text-base sm:text-lg font-semibold text-slate-900 mb-1.5">
                   Drop your video here, or click to browse
                 </p>
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-500">
                   Supports MP4, MOV, AVI, MKV, WEBM up to 100 MB
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5">
+                <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <FileVideo className="h-4 w-4 text-cyan-300 shrink-0" />
-                    <span className="text-sm font-medium text-slate-200 truncate">{videoFile?.name}</span>
-                    <span className="text-xs font-mono text-slate-400 shrink-0">
+                    <FileVideo className="h-4 w-4 text-blue-600 shrink-0" />
+                    <span className="text-sm font-medium text-slate-800 truncate">{videoFile?.name}</span>
+                    <span className="text-xs font-mono text-slate-500 shrink-0">
                       ({(videoFile.size / (1024 * 1024)).toFixed(2)} MB)
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="text-slate-400 hover:text-rose-300 p-1"
+                    className="text-slate-400 hover:text-rose-600 p-1"
                     aria-label="Remove video"
                   >
                     <X size={16} />
                   </button>
                 </div>
-                <div className="bg-black/60 rounded-2xl overflow-hidden border border-white/10">
+                <div className="bg-[#0B1120] rounded-2xl overflow-hidden border border-slate-200">
                   <video src={videoPreview} controls className="w-full max-h-96 object-contain" />
                 </div>
               </div>
@@ -242,61 +242,61 @@ function UploadPage() {
             <Button
               type="submit"
               disabled={isLoading || !videoFile}
-              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold text-base shadow-lg shadow-cyan-500/20 disabled:opacity-40"
+              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-base shadow-md shadow-blue-600/20 disabled:opacity-40"
             >
               Analyze Video
             </Button>
           </form>
 
-          <aside className="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <aside className="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center">
-                  <Cpu className="h-4 w-4 text-cyan-300" />
+                <div className="h-9 w-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center">
+                  <Cpu className="h-4 w-4 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-wider text-cyan-300">Active Pipeline</p>
-                  <p className="text-sm font-semibold text-white">ViT Deepfake v2 (ONNX)</p>
+                  <p className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold">Active Pipeline</p>
+                  <p className="text-sm font-semibold text-slate-900">ViT Deepfake v2 (ONNX)</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-mono text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-mono text-emerald-700 shrink-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                 9-Frame Sampling
               </span>
             </div>
 
             <div className="space-y-3">
-              <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.05] p-4">
-                <div className="flex items-center gap-2 text-emerald-300 text-xs font-mono uppercase tracking-wider mb-2">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                <div className="flex items-center gap-2 text-emerald-700 text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                   <UserCheck className="h-4 w-4" />
                   Genuine Human Signals
                 </div>
-                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
-                  <li>• Natural skin pores, eyelid blink timing & iris reflections</li>
+                <ul className="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                  <li>• Natural skin pores, eyelid blink timing &amp; iris reflections</li>
                   <li>• Consistent inter-frame lighting and shadow geometry</li>
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.05] p-4">
-                <div className="flex items-center gap-2 text-rose-300 text-xs font-mono uppercase tracking-wider mb-2">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
+                <div className="flex items-center gap-2 text-rose-700 text-xs font-mono font-semibold uppercase tracking-wider mb-2">
                   <Bot className="h-4 w-4" />
                   AI Manipulation Markers
                 </div>
-                <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                <ul className="text-xs text-slate-700 space-y-1.5 leading-relaxed">
                   <li>• Face-swap blending seams along jawline and hairline</li>
-                  <li>• GAN/diffusion smoothing & temporal frame identity drift</li>
+                  <li>• GAN/diffusion smoothing &amp; temporal frame identity drift</li>
                 </ul>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
-              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
-                <p className="text-slate-400 font-mono text-[10px] uppercase">Export</p>
-                <p className="text-white font-medium mt-0.5">Frame-Level PDF Report</p>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p className="text-slate-500 font-mono text-[10px] uppercase">Export</p>
+                <p className="text-slate-900 font-medium mt-0.5">Frame-Level PDF Report</p>
               </div>
-              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
-                <p className="text-slate-400 font-mono text-[10px] uppercase">Privacy</p>
-                <p className="text-white font-medium mt-0.5">User-Scoped History</p>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p className="text-slate-500 font-mono text-[10px] uppercase">Privacy</p>
+                <p className="text-slate-900 font-medium mt-0.5">User-Scoped History</p>
               </div>
             </div>
           </aside>
@@ -306,52 +306,52 @@ function UploadPage() {
       {results && (
         <div className="space-y-6">
           {results.is_simulation && (
-            <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-amber-200 text-sm text-center">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm text-center">
               Demo Simulation Mode: Trained `.h5` weights are not loaded for this modality yet.
             </div>
           )}
 
-          <div ref={reportRef} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-8">
+          <div ref={reportRef} className="glass-panel rounded-3xl p-5 sm:p-8 space-y-8 bg-white">
             {/* Verdict Banner */}
             <div
-              className={`rounded-2xl p-6 sm:p-8 border flex flex-col md:flex-row items-center justify-between gap-6 ${
+              className={`rounded-2xl p-5 sm:p-8 border flex flex-col md:flex-row items-center justify-between gap-6 ${
                 isFake
-                  ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/5 to-transparent border-rose-500/35'
-                  : 'bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-transparent border-emerald-500/35'
+                  ? 'bg-gradient-to-r from-rose-50 via-rose-50/40 to-white border-rose-200'
+                  : 'bg-gradient-to-r from-emerald-50 via-emerald-50/40 to-white border-emerald-200'
               }`}
             >
               <div className="flex items-center gap-4">
                 <div
                   className={`h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 ${
-                    isFake ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
+                    isFake ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
                   }`}
                 >
                   {isFake ? <ShieldAlert className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
                 </div>
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-1">
+                  <p className="text-xs font-mono uppercase tracking-widest text-slate-500 mb-1">
                     Forensic Verdict
                   </p>
-                  <h2 className={`font-display text-2xl sm:text-3xl font-bold ${isFake ? 'text-rose-300' : 'text-emerald-300'}`}>
+                  <h2 className={`font-display text-2xl sm:text-3xl font-bold ${isFake ? 'text-rose-700' : 'text-emerald-700'}`}>
                     {isFake ? 'DEEPFAKE DETECTED' : 'AUTHENTIC MEDIA'}
                   </h2>
-                  <p className="text-sm text-slate-300 mt-1">
-                    Analyzed {results.results.length} sampled frames from <span className="font-mono text-white">{videoFile?.name}</span>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Analyzed {results.results.length} sampled frames from <span className="font-mono text-slate-900 font-medium">{videoFile?.name}</span>
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <p className="text-xs font-mono uppercase text-slate-400">Avg Confidence</p>
-                  <p className="font-mono text-3xl font-bold text-white">
+                  <p className="text-xs font-mono uppercase text-slate-500">Avg Confidence</p>
+                  <p className="font-mono text-3xl font-bold text-slate-900">
                     {(results.average_confidence * 100).toFixed(1)}%
                   </p>
                 </div>
                 {results.combined_fake_prob !== undefined && results.combined_fake_prob !== null && (
-                  <div className="text-center pl-6 border-l border-white/10">
-                    <p className="text-xs font-mono uppercase text-slate-400">Fake Probability</p>
-                    <p className={`font-mono text-3xl font-bold ${isFake ? 'text-rose-300' : 'text-emerald-300'}`}>
+                  <div className="text-center pl-6 border-l border-slate-200">
+                    <p className="text-xs font-mono uppercase text-slate-500">Fake Probability</p>
+                    <p className={`font-mono text-3xl font-bold ${isFake ? 'text-rose-700' : 'text-emerald-700'}`}>
                       {(results.combined_fake_prob * 100).toFixed(1)}%
                     </p>
                   </div>
@@ -361,7 +361,7 @@ function UploadPage() {
 
             {/* Frame Analysis Grid */}
             <div>
-              <h3 className="font-display text-xl font-semibold text-white mb-4">
+              <h3 className="font-display text-xl font-semibold text-slate-900 mb-4">
                 Sampled Frame Analysis
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -370,9 +370,9 @@ function UploadPage() {
                   return (
                     <div
                       key={index}
-                      className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5 hover:border-white/20 transition-all"
+                      className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 hover:border-blue-300 transition-all"
                     >
-                      <div className="relative overflow-hidden rounded-xl mb-3 bg-black/40">
+                      <div className="relative overflow-hidden rounded-xl mb-3 bg-slate-900">
                         <img
                           src={getMediaUrl(`frames/${frame.filename}`)}
                           alt={`Frame ${index + 1}`}
@@ -382,22 +382,22 @@ function UploadPage() {
                         <span
                           className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase ${
                             frameFake
-                              ? 'bg-rose-500/90 text-white'
-                              : 'bg-emerald-500/90 text-slate-950'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-emerald-600 text-white'
                           }`}
                         >
                           {frame.prediction}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
-                        <span className="font-mono text-slate-400">Frame #{frame.frame_index ?? index + 1}</span>
-                        <span className="font-mono font-semibold text-white">
+                      <div className="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+                        <span className="font-mono text-slate-500">Frame #{frame.frame_index ?? index + 1}</span>
+                        <span className="font-mono font-semibold text-slate-900">
                           {(frame.confidence * 100).toFixed(1)}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${frameFake ? 'bg-rose-500' : 'bg-emerald-400'}`}
+                          className={`h-full rounded-full ${frameFake ? 'bg-rose-500' : 'bg-emerald-500'}`}
                           style={{ width: `${Math.min(100, frame.confidence * 100)}%` }}
                         />
                       </div>
@@ -408,8 +408,8 @@ function UploadPage() {
             </div>
 
             {/* Confidence Chart */}
-            <div className="bg-white/[0.03] rounded-2xl p-6 border border-white/10">
-              <h3 className="font-display text-lg font-semibold text-white mb-4">
+            <div className="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200">
+              <h3 className="font-display text-lg font-semibold text-slate-900 mb-4">
                 Frame Confidence Distribution
               </h3>
               <div className="h-64 w-full">
@@ -420,15 +420,15 @@ function UploadPage() {
                       Score: parseFloat((f.confidence * 100).toFixed(1)),
                     }))}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-                    <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={12} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="name" stroke="#64748B" fontSize={12} />
+                    <YAxis domain={[0, 100]} stroke="#64748B" fontSize={12} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        border: '1px solid rgba(255,255,255,0.12)',
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #CBD5E1',
                         borderRadius: '12px',
-                        color: '#f8fafc',
+                        color: '#0F172A',
                       }}
                       formatter={(val) => [`${val}%`, 'Confidence']}
                     />
@@ -436,7 +436,7 @@ function UploadPage() {
                       {results.results.map((entry, index) => (
                         <Cell
                           key={`cell-${index}`}
-                          fill={entry.prediction.toLowerCase() === 'fake' ? '#f43f5e' : '#10b981'}
+                          fill={entry.prediction.toLowerCase() === 'fake' ? '#e11d48' : '#059669'}
                         />
                       ))}
                     </Bar>
@@ -450,7 +450,7 @@ function UploadPage() {
             <Button
               type="button"
               onClick={handleDownloadPDF}
-              className="flex-1 h-12 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold"
+              className="flex-1 h-12 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold shadow-sm"
             >
               <Download className="mr-2 h-4 w-4" />
               Download PDF Report
@@ -458,7 +458,7 @@ function UploadPage() {
             <Button
               type="button"
               onClick={resetForm}
-              className="flex-1 h-12 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold"
+              className="flex-1 h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md shadow-blue-600/20"
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Scan Another Video

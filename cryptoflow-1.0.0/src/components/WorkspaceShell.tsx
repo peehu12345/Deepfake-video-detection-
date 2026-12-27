@@ -28,22 +28,22 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-gradient-hero forensic-grid text-slate-100 relative overflow-x-hidden">
-      <div className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl" />
+    <div className="min-h-screen bg-gradient-hero forensic-grid text-slate-900 relative overflow-x-hidden">
+      <div className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 right-1/5 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl" />
 
       <Navbar />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-12 sm:pb-16">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">
         <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-mono tracking-wider uppercase mb-3.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-semibold tracking-wider uppercase mb-3.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse" />
             {badge}
           </div>
-          <h1 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-2.5">
+          <h1 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-2.5">
             {title}
           </h1>
-          <p className="text-slate-400 text-sm sm:text-lg">{subtitle}</p>
+          <p className="text-slate-600 text-sm sm:text-lg">{subtitle}</p>
         </div>
 
         {showModeTabs && (
@@ -56,8 +56,8 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                   to={to}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                     active
-                      ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-semibold shadow-lg shadow-cyan-500/20'
-                      : 'bg-white/[0.04] border border-white/10 text-slate-300 hover:bg-white/[0.08] hover:text-white'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-md shadow-blue-600/20'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 shadow-sm'
                   }`}
                 >
                   <Icon size={16} />

@@ -21,7 +21,7 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#070A13] text-slate-100">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8FAFC] text-slate-900">
       <Navbar />
       <Hero />
       <AboutUs />

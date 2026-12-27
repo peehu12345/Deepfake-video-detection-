@@ -76,11 +76,11 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero forensic-grid flex flex-col items-center justify-center relative overflow-x-hidden py-6 sm:py-10 px-4 sm:px-6">
+    <div className="min-h-screen bg-gradient-hero forensic-grid flex flex-col items-center lg:justify-center relative overflow-x-hidden py-6 sm:py-10 px-4 sm:px-6">
       <div className="w-full max-w-6xl mb-4 lg:mb-0 lg:fixed lg:top-5 lg:left-6 lg:w-auto z-20 flex">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-200 hover:text-cyan-300 bg-[#070A13]/85 border border-white/15 backdrop-blur-md px-3.5 py-2 rounded-full transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 hover:text-blue-700 bg-white/95 border border-slate-200 backdrop-blur-md px-3.5 py-2 rounded-full shadow-sm transition-colors"
         >
           <ArrowLeft size={15} />
           Back to Home
@@ -88,10 +88,10 @@ function Login() {
       </div>
 
       <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
-        {/* Left Side: Full-Clarity 3D Video Showcase */}
+        {/* Left Side: Sleek Obsidian Cinema Frame over White Card */}
         <div className="lg:col-span-6 space-y-4">
           <div className="glass-panel rounded-3xl p-3 sm:p-4 overflow-hidden">
-            <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-black aspect-video lg:aspect-[4/3]">
+            <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-[#0B1120] aspect-video lg:aspect-[4/3]">
               <video
                 autoPlay
                 loop
@@ -100,10 +100,10 @@ function Login() {
                 className="w-full h-full object-cover"
                 src="/A_cinematic_3d_202509101317.mp4"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#070A13]/85 via-transparent to-black/20 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120]/80 via-transparent to-black/20 pointer-events-none" />
 
-              <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 inline-flex items-center gap-1.5 sm:gap-2 bg-[#070A13]/80 backdrop-blur-md border border-white/15 rounded-full px-3 py-1 sm:py-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-cyan-300 shrink-0" />
+              <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 inline-flex items-center gap-1.5 sm:gap-2 bg-[#0B1120]/85 backdrop-blur-md border border-white/15 rounded-full px-3 py-1 sm:py-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-400 shrink-0" />
                 <span className="text-[11px] sm:text-xs font-mono text-white">DeepFakeDetector</span>
               </div>
 
@@ -113,11 +113,11 @@ function Login() {
                   Human Authenticity vs AI Synthesis
                 </h2>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="bg-[#070A13]/85 backdrop-blur-md border border-emerald-500/35 rounded-xl px-3 py-2 flex items-center gap-2">
+                  <div className="bg-[#0B1120]/85 backdrop-blur-md border border-emerald-400/40 rounded-xl px-3 py-2 flex items-center gap-2">
                     <UserCheck className="h-4 w-4 text-emerald-400 shrink-0" />
                     <span className="text-xs text-emerald-200 font-medium">Human Biometrics</span>
                   </div>
-                  <div className="bg-[#070A13]/85 backdrop-blur-md border border-rose-500/35 rounded-xl px-3 py-2 flex items-center gap-2">
+                  <div className="bg-[#0B1120]/85 backdrop-blur-md border border-rose-400/40 rounded-xl px-3 py-2 flex items-center gap-2">
                     <Bot className="h-4 w-4 text-rose-400 shrink-0" />
                     <span className="text-xs text-rose-200 font-medium">AI Deepfake Catch</span>
                   </div>
@@ -125,19 +125,19 @@ function Login() {
               </div>
             </div>
 
-            {/* Mobile caption cleanly below video (zero text collision) */}
+            {/* Mobile caption cleanly below video */}
             <div className="sm:hidden pt-3 px-1 space-y-2.5">
-              <p className="font-display text-base font-bold text-white">
+              <p className="font-display text-base font-bold text-slate-900">
                 Human Authenticity vs AI Synthesis
               </p>
               <div className="grid grid-cols-2 gap-2">
-                <div className="bg-emerald-500/[0.08] border border-emerald-500/30 rounded-xl px-2.5 py-2 flex items-center gap-1.5">
-                  <UserCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-[11px] text-emerald-200 font-medium truncate">Human Biometrics</span>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2 flex items-center gap-1.5">
+                  <UserCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-[11px] text-emerald-700 font-medium truncate">Human Biometrics</span>
                 </div>
-                <div className="bg-rose-500/[0.08] border border-rose-500/30 rounded-xl px-2.5 py-2 flex items-center gap-1.5">
-                  <Bot className="h-3.5 w-3.5 text-rose-400 shrink-0" />
-                  <span className="text-[11px] text-rose-200 font-medium truncate">AI Deepfake Catch</span>
+                <div className="bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-2 flex items-center gap-1.5">
+                  <Bot className="h-3.5 w-3.5 text-rose-600 shrink-0" />
+                  <span className="text-[11px] text-rose-700 font-medium truncate">AI Deepfake Catch</span>
                 </div>
               </div>
             </div>
@@ -148,17 +148,17 @@ function Login() {
         <div className="lg:col-span-6 max-w-md w-full mx-auto">
           <div className="glass-panel rounded-3xl p-5 sm:p-8">
             <div className="mb-6">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                 {isRegister ? 'Create your account' : 'Sign in to Forensic Lab'}
               </h1>
-              <p className="text-sm text-slate-400 mt-1.5">
+              <p className="text-sm text-slate-600 mt-1.5">
                 {isRegister
                   ? 'Register to scan videos, images, and manage audit reports'
                   : 'Access your private deepfake verification workspace'}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-white/[0.04] border border-white/10 rounded-xl mb-6">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 border border-slate-200 rounded-xl mb-6">
               <button
                 type="button"
                 onClick={() => {
@@ -167,8 +167,8 @@ function Login() {
                 }}
                 className={`py-2 text-sm font-medium rounded-lg transition-all ${
                   !isRegister
-                    ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-semibold shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Sign In
@@ -181,8 +181,8 @@ function Login() {
                 }}
                 className={`py-2 text-sm font-medium rounded-lg transition-all ${
                   isRegister
-                    ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-semibold shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Create Account
@@ -190,12 +190,12 @@ function Login() {
             </div>
 
             {successMsg && (
-              <Alert className="mb-5 border-emerald-500/40 bg-emerald-500/10 text-emerald-200">
+              <Alert className="mb-5 border-emerald-200 bg-emerald-50 text-emerald-800">
                 <AlertDescription>{successMsg}</AlertDescription>
               </Alert>
             )}
             {error && (
-              <Alert className="mb-5 border-rose-500/40 bg-rose-500/10 text-rose-200">
+              <Alert className="mb-5 border-rose-200 bg-rose-50 text-rose-800">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -212,7 +212,7 @@ function Login() {
                     }}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-medium uppercase tracking-wider text-slate-300">
+                        <FormLabel className="text-xs font-medium uppercase tracking-wider text-slate-600">
                           Full Name
                         </FormLabel>
                         <FormControl>
@@ -221,12 +221,12 @@ function Login() {
                             <Input
                               placeholder="Priya Pandey"
                               autoComplete="name"
-                              className="h-11 pl-10 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 rounded-xl focus-visible:ring-cyan-400"
+                              className="h-11 pl-10 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus-visible:ring-blue-600"
                               {...field}
                             />
                           </div>
                         </FormControl>
-                        <FormMessage className="text-xs text-rose-400" />
+                        <FormMessage className="text-xs text-rose-600" />
                       </FormItem>
                     )}
                   />
@@ -244,7 +244,7 @@ function Login() {
                   }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-slate-300">
+                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-slate-600">
                         Email Address
                       </FormLabel>
                       <FormControl>
@@ -254,12 +254,12 @@ function Login() {
                             placeholder="name@company.com"
                             type="email"
                             autoComplete="email"
-                            className="h-11 pl-10 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 rounded-xl focus-visible:ring-cyan-400"
+                            className="h-11 pl-10 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus-visible:ring-blue-600"
                             {...field}
                           />
                         </div>
                       </FormControl>
-                      <FormMessage className="text-xs text-rose-400" />
+                      <FormMessage className="text-xs text-rose-600" />
                     </FormItem>
                   )}
                 />
@@ -273,7 +273,7 @@ function Login() {
                   }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-slate-300">
+                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-slate-600">
                         Password
                       </FormLabel>
                       <FormControl>
@@ -283,27 +283,27 @@ function Login() {
                             placeholder="Minimum 8 characters"
                             type={showPassword ? "text" : "password"}
                             autoComplete={isRegister ? "new-password" : "current-password"}
-                            className="h-11 pl-10 pr-10 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 rounded-xl focus-visible:ring-cyan-400"
+                            className="h-11 pl-10 pr-10 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus-visible:ring-blue-600"
                             {...field}
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                             aria-label={showPassword ? "Hide password" : "Show password"}
                           >
                             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         </div>
                       </FormControl>
-                      <FormMessage className="text-xs text-rose-400" />
+                      <FormMessage className="text-xs text-rose-600" />
                     </FormItem>
                   )}
                 />
 
                 <Button
                   type="submit"
-                  className="w-full h-11 mt-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-semibold shadow-lg shadow-cyan-500/20"
+                  className="w-full h-11 mt-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md shadow-blue-600/20"
                   disabled={isLoading || !methods.formState.isValid}
                 >
                   {isRegister
