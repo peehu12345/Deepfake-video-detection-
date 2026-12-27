@@ -31,33 +31,33 @@ const Pricing = () => {
   return (
     <section id="pricing" className="py-12 sm:py-16 lg:py-20 bg-white border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 sm:mb-12">
-          <p className="text-xs font-mono uppercase tracking-widest text-blue-600 font-semibold mb-2.5">
-            Plans &amp; Billing
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mb-3 text-slate-900">
-            Transparent <span className="text-gradient">Pricing &amp; Payment</span> Options
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+          <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-3">
+            Plans &amp; billing
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-[-0.025em] mb-3 text-slate-900">
+            Simple plans for teams and APIs
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto mb-6">
-            Start free or upgrade for client-scale deepfake detection, priority processing, and enterprise billing.
+          <p className="text-sm sm:text-base text-slate-600 mb-6">
+            Start with the free developer tier or preview client billing with Card, UPI, and Enterprise invoicing.
           </p>
 
-          <div className="inline-flex p-1 bg-slate-100 border border-slate-200 rounded-full">
+          <div className="inline-flex p-1 bg-slate-100 border border-slate-200 rounded-lg">
             <button
-              className={`px-5 py-1.5 rounded-full text-sm font-medium transition-all ${
-                billingCycle === 'monthly' ? 'bg-blue-600 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              className={`px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all ${
+                billingCycle === 'monthly' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
               onClick={() => setBillingCycle('monthly')}
             >
               Monthly
             </button>
             <button
-              className={`px-5 py-1.5 rounded-full text-sm font-medium transition-all ${
-                billingCycle === 'annual' ? 'bg-blue-600 text-white font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              className={`px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all ${
+                billingCycle === 'annual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
               onClick={() => setBillingCycle('annual')}
             >
-              Annual <span className="text-xs opacity-85">(-20%)</span>
+              Annual <span className="text-xs text-blue-600">(-20%)</span>
             </button>
           </div>
         </div>
@@ -67,19 +67,19 @@ const Pricing = () => {
             <div
               key={index}
               className={`glass-panel rounded-2xl overflow-hidden flex flex-col animate-on-scroll ${
-                plan.highlighted ? 'border-blue-600 ring-1 ring-blue-600/20 shadow-blue-600/10' : ''
+                plan.highlighted ? 'border-slate-900 ring-1 ring-slate-900/10' : ''
               }`}
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               {plan.highlighted && (
-                <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center py-1.5 text-xs font-mono font-bold uppercase tracking-wider">
-                  Most Popular
+                <div className="bg-slate-900 text-white text-center py-1.5 text-[11px] font-medium tracking-wide uppercase">
+                  Most popular
                 </div>
               )}
               <div className="p-5 sm:p-7 flex-1 flex flex-col">
-                <h3 className="font-display text-xl font-semibold mb-2 text-slate-900">{plan.name}</h3>
+                <h3 className="font-display text-lg font-semibold tracking-tight mb-2 text-slate-900">{plan.name}</h3>
                 <div className="mb-3">
-                  <span className="font-display text-4xl font-bold text-slate-900">
+                  <span className="font-display text-4xl font-bold tracking-tight text-slate-900">
                     {billingCycle === 'monthly' ? plan.price.monthly : plan.price.annual}
                   </span>
                   <span className="text-slate-500 text-sm ml-1">
@@ -90,9 +90,9 @@ const Pricing = () => {
 
                 <Button
                   onClick={() => openCheckout(plan)}
-                  className={`w-full mb-6 rounded-xl h-11 font-semibold ${
+                  className={`w-full mb-6 rounded-xl h-11 font-medium ${
                     plan.highlighted
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm'
                       : 'bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-200'
                   }`}
                 >
@@ -100,7 +100,7 @@ const Pricing = () => {
                 </Button>
 
                 <div className="mt-auto">
-                  <p className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-3">Included</p>
+                  <p className="text-xs font-medium text-slate-500 mb-3">Included features</p>
                   <ul className="space-y-2.5">
                     {plan.features.map((feature, i) => (
                       <li key={i} className="flex items-start text-sm text-slate-700">
@@ -303,7 +303,7 @@ const Pricing = () => {
 
                 <Button
                   type="submit"
-                  className="w-full h-11 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold"
+                  className="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium"
                 >
                   {selectedPlan.price.monthly === 'Custom' ? 'Request Enterprise Quote' : 'Confirm Plan Preview'}
                 </Button>

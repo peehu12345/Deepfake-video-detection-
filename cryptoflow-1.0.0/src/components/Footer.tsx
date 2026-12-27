@@ -10,12 +10,10 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 sm:pb-10">
           <div className="sm:col-span-2">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 p-0.5">
-                <div className="h-full w-full rounded-[6px] bg-[#0B1120] flex items-center justify-center">
-                  <ShieldCheck className="h-4 w-4 text-blue-400" />
-                </div>
+              <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center">
+                <ShieldCheck className="h-4 w-4 text-white" />
               </div>
-              <span className="font-display text-xl font-bold text-white">
+              <span className="font-display text-lg font-bold tracking-tight text-white">
                 DeepFake<span className="text-blue-400">Detector</span>
               </span>
             </Link>

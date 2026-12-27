@@ -258,7 +258,7 @@ const Dashboard = () => {
               <div className="mt-6">
                 <Link
                   to="/upload"
-                  className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-sm"
+                  className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 shadow-sm"
                 >
                   Start a New Scan
                 </Link>

@@ -203,7 +203,7 @@ function ImageUploadPage() {
             <Button
               type="submit"
               disabled={isLoading || !imageFile}
-              className="w-full h-12 mt-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-base shadow-md shadow-blue-600/20 disabled:opacity-40"
+              className="w-full h-12 mt-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-base shadow-sm disabled:opacity-40"
             >
               {isLoading ? "Analyzing Image..." : "Analyze Image"}
             </Button>
@@ -354,7 +354,7 @@ function ImageUploadPage() {
             <Button
               type="button"
               onClick={resetForm}
-              className="flex-1 h-12 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md shadow-blue-600/20"
+              className="flex-1 h-12 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium shadow-sm"
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Scan Another Image

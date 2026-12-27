@@ -21,14 +21,14 @@ const Testimonials = () => {
   return (
     <section id="testimonials" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 sm:mb-12">
-          <p className="text-xs font-mono uppercase tracking-widest text-blue-600 font-semibold mb-2.5">
-            Trusted By Teams
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mb-3 text-slate-900">
-            What Verification Teams <span className="text-gradient">Say</span>
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+          <span className="inline-block text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md mb-3">
+            Customer reviews
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-[-0.025em] mb-3 text-slate-900">
+            Trusted by verification teams
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-600">
             Designed for journalists, trust-and-safety analysts, and media reviewers.
           </p>
         </div>

@@ -148,7 +148,7 @@ function Login() {
         <div className="lg:col-span-6 max-w-md w-full mx-auto">
           <div className="glass-panel rounded-3xl p-5 sm:p-8">
             <div className="mb-6">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-slate-900">
                 {isRegister ? 'Create your account' : 'Sign in to Forensic Lab'}
               </h1>
               <p className="text-sm text-slate-600 mt-1.5">
@@ -167,7 +167,7 @@ function Login() {
                 }}
                 className={`py-2 text-sm font-medium rounded-lg transition-all ${
                   !isRegister
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm'
+                    ? 'bg-slate-900 text-white font-semibold shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -181,7 +181,7 @@ function Login() {
                 }}
                 className={`py-2 text-sm font-medium rounded-lg transition-all ${
                   isRegister
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm'
+                    ? 'bg-slate-900 text-white font-semibold shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -303,7 +303,7 @@ function Login() {
 
                 <Button
                   type="submit"
-                  className="w-full h-11 mt-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md shadow-blue-600/20"
+                  className="w-full h-11 mt-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium shadow-sm"
                   disabled={isLoading || !methods.formState.isValid}
                 >
                   {isRegister
